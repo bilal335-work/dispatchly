@@ -1,0 +1,562 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { Check, Copy, ExternalLink, MapPin, Phone, X } from "lucide-react";
+import {
+  STATUS_LABELS,
+  getAllowedNextStatuses,
+  isJobStatus,
+} from "@/lib/dispatch/state-machine";
+import {
+  formatDateInputValue,
+  formatTime,
+  formatTimeInputValue,
+  localDateTimeToUtc,
+} from "@/lib/format";
+import type {
+  ConflictItem,
+  DispatchJob,
+  DispatchTechnician,
+} from "@/lib/types";
+import { JobStatusBadge, PriorityBadge } from "@/components/StatusBadge";
+import { ConflictAlert } from "@/components/ConflictAlert";
+
+export function JobDetailDrawer({
+  job,
+  technicians,
+  timezone,
+  onClose,
+  onUpdated,
+}: {
+  job: DispatchJob | null;
+  technicians: DispatchTechnician[];
+  timezone: string;
+  onClose: () => void;
+  onUpdated: () => Promise<void>;
+}) {
+  const [technicianId, setTechnicianId] = useState("");
+  const [dateStr, setDateStr] = useState("");
+  const [startTime, setStartTime] = useState("");
+  const [endTime, setEndTime] = useState("");
+  const [priority, setPriority] = useState<"NORMAL" | "URGENT">("NORMAL");
+  const [conflicts, setConflicts] = useState<ConflictItem[]>([]);
+  const [acknowledgeConflicts, setAcknowledgeConflicts] = useState(false);
+
+  const [transitionNote, setTransitionNote] = useState("");
+  const [noteBody, setNoteBody] = useState("");
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!job) return;
+    setTechnicianId(job.technicianId ?? "");
+    setDateStr(formatDateInputValue(job.scheduledStartAt, timezone));
+    setStartTime(formatTimeInputValue(job.scheduledStartAt, timezone));
+    setEndTime(formatTimeInputValue(job.scheduledEndAt, timezone));
+    setPriority(job.priority === "URGENT" ? "URGENT" : "NORMAL");
+    setConflicts([]);
+    setAcknowledgeConflicts(false);
+    setTransitionNote("");
+    setNoteBody("");
+    setError(null);
+  }, [job, timezone]);
+
+  useEffect(() => {
+    if (!job || !technicianId || !dateStr || !startTime || !endTime) {
+      setConflicts([]);
+      setAcknowledgeConflicts(false);
+      return;
+    }
+
+    if (job.status === "COMPLETED") {
+      setConflicts([]);
+      return;
+    }
+
+    let cancelled = false;
+    async function check() {
+      if (!job) return;
+      try {
+        const startUtc = localDateTimeToUtc(dateStr, startTime, timezone);
+        const endUtc = localDateTimeToUtc(dateStr, endTime, timezone);
+        if (endUtc <= startUtc) {
+          if (!cancelled) setConflicts([]);
+          return;
+        }
+        const res = await fetch("/api/jobs/check-conflicts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            technicianId,
+            scheduledStartAt: startUtc.toISOString(),
+            scheduledEndAt: endUtc.toISOString(),
+            excludeJobId: job.id,
+          }),
+        });
+        if (!res.ok) return;
+        const data = (await res.json()) as { conflicts: ConflictItem[] };
+        if (!cancelled) {
+          setConflicts(data.conflicts);
+          setAcknowledgeConflicts(false);
+        }
+      } catch {
+        // Ignore transient preview check errors
+      }
+    }
+    void check();
+    return () => {
+      cancelled = true;
+    };
+  }, [job, technicianId, dateStr, startTime, endTime, timezone]);
+
+  if (!job) return null;
+
+  const allowedNext = getAllowedNextStatuses(job.status);
+  const activeTechs = technicians.filter((t) => t.isActive);
+  const statusLinkPath = `/status/${job.statusToken}`;
+
+  async function handleCopyStatusLink() {
+    const fullUrl =
+      typeof window !== "undefined"
+        ? `${window.location.origin}${statusLinkPath}`
+        : statusLinkPath;
+    await navigator.clipboard.writeText(fullUrl);
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 2000);
+  }
+
+  async function handleTransition(toStatus: string) {
+    if (!job) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/jobs/${job.id}/transition`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          toStatus,
+          note: transitionNote.trim() || undefined,
+          authorRole: "DISPATCHER",
+        }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        throw new Error(data.error || "Status update rejected.");
+      }
+      setTransitionNote("");
+      await onUpdated();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Status update failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleSaveAssignment(e: React.FormEvent) {
+    e.preventDefault();
+    if (!job) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const startUtc = localDateTimeToUtc(dateStr, startTime, timezone);
+      const endUtc = localDateTimeToUtc(dateStr, endTime, timezone);
+      if (endUtc <= startUtc) {
+        throw new Error("Scheduled end time must be after start time.");
+      }
+
+      const res = await fetch(`/api/jobs/${job.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          technicianId: technicianId || null,
+          priority,
+          scheduledStartAt: startUtc.toISOString(),
+          scheduledEndAt: endUtc.toISOString(),
+          acknowledgeConflicts,
+        }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        conflicts?: ConflictItem[];
+      };
+
+      if (res.status === 409 && data.conflicts) {
+        setConflicts(data.conflicts);
+        setError(data.error || "Technician has an overlapping job.");
+        setBusy(false);
+        return;
+      }
+
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to save assignment.");
+      }
+
+      await onUpdated();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to save changes.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleAddNote(e: React.FormEvent) {
+    e.preventDefault();
+    if (!job || !noteBody.trim()) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/jobs/${job.id}/notes`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          body: noteBody.trim(),
+          authorRole: "DISPATCHER",
+        }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        throw new Error(data.error || "Could not add note.");
+      }
+      setNoteBody("");
+      await onUpdated();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to add note.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex justify-end bg-black/40"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Job ${job.jobNumber} details`}
+    >
+      <div className="flex h-full w-full max-w-xl flex-col border-l border-[#d4d9d2] bg-[#ffffff] shadow-xl">
+        <div className="flex items-start justify-between border-b border-[#d4d9d2] bg-[#eaede9] px-5 py-4">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-mono-num text-xs font-bold text-[#525b56]">
+                {job.jobNumber}
+              </span>
+              <JobStatusBadge status={job.status} />
+              <PriorityBadge priority={job.priority} />
+            </div>
+            <h2 className="mt-1 text-lg font-bold text-[#161b18]">{job.title}</h2>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded p-1 text-[#525b56] hover:bg-[#d4d9d2]/60 hover:text-[#161b18]"
+            aria-label="Close job panel"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        <div className="flex-1 space-y-6 overflow-y-auto p-5">
+          {error ? (
+            <div
+              className="rounded border border-red-300 bg-red-50 px-3 py-2 text-xs font-medium text-red-900"
+              role="alert"
+            >
+              {error}
+            </div>
+          ) : null}
+
+          <section className="rounded border border-[#d4d9d2] bg-[#f4f5f3] p-4">
+            <p className="text-xs font-semibold uppercase tracking-wide text-[#525b56]">
+              Customer &amp; Site
+            </p>
+            <p className="mt-1 text-sm font-bold text-[#161b18]">
+              {job.customer.name}
+              {job.customer.contactName &&
+              job.customer.contactName !== job.customer.name
+                ? ` (${job.customer.contactName})`
+                : ""}
+            </p>
+            <div className="mt-2 space-y-1 text-xs text-[#525b56]">
+              <p className="flex items-center gap-1.5">
+                <MapPin className="h-3.5 w-3.5 shrink-0" />
+                <span>{job.serviceAddress}</span>
+              </p>
+              {job.customer.phone ? (
+                <p className="flex items-center gap-1.5">
+                  <Phone className="h-3.5 w-3.5 shrink-0" />
+                  <a
+                    href={`tel:${job.customer.phone}`}
+                    className="font-medium text-[#161b18] hover:underline"
+                  >
+                    {job.customer.phone}
+                  </a>
+                </p>
+              ) : null}
+            </div>
+            {job.customer.accessNotes ? (
+              <p className="mt-2.5 rounded border border-[#d4d9d2] bg-[#ffffff] px-2.5 py-1.5 text-xs text-[#161b18]">
+                <span className="font-semibold">Access:</span>{" "}
+                {job.customer.accessNotes}
+              </p>
+            ) : null}
+            {job.summary ? (
+              <p className="mt-2 text-xs text-[#525b56]">{job.summary}</p>
+            ) : null}
+          </section>
+
+          <section className="space-y-3 rounded border border-[#d4d9d2] p-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-xs font-bold uppercase tracking-wide text-[#525b56]">
+                Status transitions
+              </h3>
+              <span className="font-mono-num text-[11px] text-[#525b56]">
+                {job.enRouteAt
+                  ? `En route ${formatTime(job.enRouteAt, timezone)}`
+                  : "Not dispatched"}
+                {job.arrivedAt
+                  ? ` · Arrived ${formatTime(job.arrivedAt, timezone)}`
+                  : ""}
+                {job.completedAt
+                  ? ` · Done ${formatTime(job.completedAt, timezone)}`
+                  : ""}
+              </span>
+            </div>
+
+            {allowedNext.length === 0 ? (
+              <p className="text-xs text-[#525b56]">
+                Completed jobs are closed and cannot transition to another status.
+              </p>
+            ) : (
+              <>
+                <input
+                  type="text"
+                  value={transitionNote}
+                  onChange={(e) => setTransitionNote(e.target.value)}
+                  placeholder="Optional note to attach with status change"
+                  className="w-full rounded border border-[#d4d9d2] px-3 py-1.5 text-xs outline-none focus:border-[#161b18]"
+                />
+                <div className="flex flex-wrap gap-2">
+                  {allowedNext.map((nextStatus) => {
+                    const label = isJobStatus(nextStatus)
+                      ? STATUS_LABELS[nextStatus]
+                      : nextStatus;
+                    const isFollowUp = nextStatus === "NEEDS_FOLLOW_UP";
+                    const isPrimary =
+                      nextStatus === "EN_ROUTE" ||
+                      nextStatus === "ON_SITE" ||
+                      nextStatus === "COMPLETED";
+                    return (
+                      <button
+                        key={nextStatus}
+                        type="button"
+                        disabled={busy}
+                        onClick={() => handleTransition(nextStatus)}
+                        className={`rounded px-3 py-1.5 text-xs font-semibold transition disabled:opacity-50 ${
+                          isFollowUp
+                            ? "border border-red-300 bg-red-50 text-red-900 hover:bg-red-100"
+                            : isPrimary
+                              ? "bg-[#161b18] text-[#ffffff] hover:bg-[#2b332e]"
+                              : "border border-[#d4d9d2] bg-[#ffffff] text-[#161b18] hover:bg-[#eaede9]"
+                        }`}
+                      >
+                        Move to {label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+          </section>
+
+          <section className="rounded border border-[#d4d9d2] p-4">
+            <h3 className="text-xs font-bold uppercase tracking-wide text-[#525b56]">
+              Customer status link
+            </h3>
+            <p className="mt-1 text-xs text-[#525b56]">
+              Scoped token link. Shows status, arrival window, and assigned van without
+              exposing internal notes.
+            </p>
+            <div className="mt-2.5 flex flex-wrap items-center gap-2">
+              <code className="font-mono-num flex-1 truncate rounded border border-[#d4d9d2] bg-[#f4f5f3] px-2.5 py-1.5 text-xs text-[#161b18]">
+                {statusLinkPath}
+              </code>
+              <button
+                type="button"
+                onClick={handleCopyStatusLink}
+                className="inline-flex items-center gap-1 rounded border border-[#d4d9d2] bg-[#ffffff] px-2.5 py-1.5 text-xs font-semibold text-[#161b18] hover:bg-[#eaede9]"
+              >
+                {copiedLink ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-[#166534]" />
+                    Copied
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" />
+                    Copy
+                  </>
+                )}
+              </button>
+              <Link
+                href={statusLinkPath}
+                target="_blank"
+                className="inline-flex items-center gap-1 rounded border border-[#161b18] bg-[#161b18] px-2.5 py-1.5 text-xs font-semibold text-[#ffffff] hover:bg-[#2b332e]"
+              >
+                Open
+                <ExternalLink className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          </section>
+
+          <form
+            onSubmit={handleSaveAssignment}
+            className="space-y-3 rounded border border-[#d4d9d2] p-4"
+          >
+            <h3 className="text-xs font-bold uppercase tracking-wide text-[#525b56]">
+              Assignment &amp; schedule
+            </h3>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label className="block text-[11px] font-semibold uppercase text-[#525b56]">
+                  Technician
+                </label>
+                <select
+                  value={technicianId}
+                  onChange={(e) => setTechnicianId(e.target.value)}
+                  className="mt-1 w-full rounded border border-[#d4d9d2] bg-[#ffffff] px-2.5 py-1.5 text-sm outline-none focus:border-[#161b18]"
+                >
+                  <option value="">Unassigned</option>
+                  {activeTechs.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.name} ({t.vanNumber || t.specialty})
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-[11px] font-semibold uppercase text-[#525b56]">
+                  Priority
+                </label>
+                <select
+                  value={priority}
+                  onChange={(e) =>
+                    setPriority(e.target.value as "NORMAL" | "URGENT")
+                  }
+                  className="mt-1 w-full rounded border border-[#d4d9d2] bg-[#ffffff] px-2.5 py-1.5 text-sm outline-none focus:border-[#161b18]"
+                >
+                  <option value="NORMAL">Normal</option>
+                  <option value="URGENT">Urgent</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div>
+                <label className="block text-[11px] font-semibold uppercase text-[#525b56]">
+                  Date
+                </label>
+                <input
+                  type="date"
+                  value={dateStr}
+                  onChange={(e) => setDateStr(e.target.value)}
+                  className="font-mono-num mt-1 w-full rounded border border-[#d4d9d2] px-2.5 py-1.5 text-sm outline-none focus:border-[#161b18]"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-semibold uppercase text-[#525b56]">
+                  Start
+                </label>
+                <input
+                  type="time"
+                  value={startTime}
+                  onChange={(e) => setStartTime(e.target.value)}
+                  className="font-mono-num mt-1 w-full rounded border border-[#d4d9d2] px-2.5 py-1.5 text-sm outline-none focus:border-[#161b18]"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-semibold uppercase text-[#525b56]">
+                  End
+                </label>
+                <input
+                  type="time"
+                  value={endTime}
+                  onChange={(e) => setEndTime(e.target.value)}
+                  className="font-mono-num mt-1 w-full rounded border border-[#d4d9d2] px-2.5 py-1.5 text-sm outline-none focus:border-[#161b18]"
+                />
+              </div>
+            </div>
+
+            <ConflictAlert
+              conflicts={conflicts}
+              timezone={timezone}
+              acknowledged={acknowledgeConflicts}
+              onAcknowledgeChange={setAcknowledgeConflicts}
+            />
+
+            <div className="flex justify-end">
+              <button
+                type="submit"
+                disabled={busy || (conflicts.length > 0 && !acknowledgeConflicts)}
+                className="rounded bg-[#c24914] px-3.5 py-1.5 text-xs font-semibold text-[#ffffff] transition hover:bg-[#9f390d] disabled:opacity-50"
+              >
+                {busy ? "Saving..." : "Save assignment"}
+              </button>
+            </div>
+          </form>
+
+          <section className="space-y-3 rounded border border-[#d4d9d2] p-4">
+            <h3 className="text-xs font-bold uppercase tracking-wide text-[#525b56]">
+              Internal job notes ({job.notes.length})
+            </h3>
+
+            {job.notes.length === 0 ? (
+              <p className="text-xs text-[#525b56]">No notes recorded yet.</p>
+            ) : (
+              <ul className="space-y-2">
+                {job.notes.map((note) => (
+                  <li
+                    key={note.id}
+                    className="rounded border border-[#d4d9d2] bg-[#f4f5f3] px-3 py-2 text-xs"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-[#161b18]">
+                        {note.authorName}{" "}
+                        <span className="font-mono-num ml-1 rounded border border-[#d4d9d2] bg-[#ffffff] px-1 py-0.5 text-[10px] font-medium uppercase text-[#525b56]">
+                          {note.authorRole}
+                        </span>
+                      </span>
+                      <span className="font-mono-num text-[11px] text-[#525b56]">
+                        {formatTime(note.createdAt, timezone)}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-[#161b18]">{note.body}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <form onSubmit={handleAddNote} className="flex gap-2">
+              <input
+                type="text"
+                value={noteBody}
+                onChange={(e) => setNoteBody(e.target.value)}
+                placeholder="Add dispatch note for field tech..."
+                className="flex-1 rounded border border-[#d4d9d2] px-3 py-1.5 text-xs outline-none focus:border-[#161b18]"
+              />
+              <button
+                type="submit"
+                disabled={busy || !noteBody.trim()}
+                className="rounded bg-[#161b18] px-3 py-1.5 text-xs font-semibold text-[#ffffff] hover:bg-[#2b332e] disabled:opacity-50"
+              >
+                Add note
+              </button>
+            </form>
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}

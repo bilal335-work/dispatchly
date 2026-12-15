@@ -1,0 +1,118 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         String   @default("OWNER")
+  company      Company?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Company {
+  id          String       @id @default(cuid())
+  ownerId     String       @unique
+  owner       User         @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name        String
+  slug        String       @unique
+  trade       String       @default("Plumbing & HVAC")
+  phone       String       @default("")
+  address     String       @default("")
+  timezone    String       @default("America/Los_Angeles")
+  isDemo      Boolean      @default(false)
+  technicians Technician[]
+  customers   Customer[]
+  jobs        Job[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+model Technician {
+  id        String   @id @default(cuid())
+  companyId String
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name      String
+  specialty String   @default("Field Technician")
+  phone     String   @default("")
+  vanNumber String   @default("")
+  isActive  Boolean  @default(true)
+  jobs      Job[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([companyId, isActive])
+}
+
+model Customer {
+  id             String   @id @default(cuid())
+  companyId      String
+  company        Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name           String
+  contactName    String   @default("")
+  phone          String   @default("")
+  email          String   @default("")
+  serviceAddress String
+  accessNotes    String   @default("")
+  jobs           Job[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([companyId, name])
+}
+
+model Job {
+  id               String      @id @default(cuid())
+  jobNumber        String
+  companyId        String
+  company          Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  customerId       String
+  customer         Customer    @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  technicianId     String?
+  technician       Technician? @relation(fields: [technicianId], references: [id], onDelete: SetNull)
+  title            String
+  tradeType        String      @default("Plumbing")
+  // NORMAL | URGENT
+  priority         String      @default("NORMAL")
+  // SCHEDULED | EN_ROUTE | ON_SITE | COMPLETED | NEEDS_FOLLOW_UP
+  status           String      @default("SCHEDULED")
+  serviceAddress   String
+  summary          String      @default("")
+  scheduledStartAt DateTime
+  scheduledEndAt   DateTime
+  etaWindowStart   DateTime?
+  etaWindowEnd     DateTime?
+  enRouteAt        DateTime?
+  arrivedAt        DateTime?
+  completedAt      DateTime?
+  statusToken      String      @unique
+  notes            JobNote[]
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  @@unique([companyId, jobNumber])
+  @@index([companyId, scheduledStartAt])
+  @@index([technicianId, scheduledStartAt])
+  @@index([companyId, status])
+}
+
+model JobNote {
+  id         String   @id @default(cuid())
+  jobId      String
+  job        Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  authorName String
+  // DISPATCHER | TECHNICIAN
+  authorRole String   @default("DISPATCHER")
+  body       String
+  createdAt  DateTime @default(now())
+
+  @@index([jobId, createdAt])
+}
