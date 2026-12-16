@@ -41,26 +41,31 @@ export function LoginForm({
   }
 
   return (
-    <div className="w-full max-w-md rounded-md border border-[#d4d9d2] bg-[#ffffff] p-6">
-      <h1 className="text-2xl font-bold text-[#161b18]">Sign in to Dispatchly</h1>
-      <p className="mt-1 text-sm text-[#525b56]">
+    <div className="w-full max-w-md border border-[#c6ccd3] bg-[#ffffff] p-6">
+      <p className="font-mono-num text-[11px] font-semibold uppercase tracking-wider text-[#5a6572]">
+        Dispatcher Access
+      </p>
+      <h1 className="mt-1 text-2xl font-bold text-[#1a222c]">
+        Sign in to Dispatchly
+      </h1>
+      <p className="mt-1 text-[13px] text-[#5a6572]">
         Open your company&apos;s dispatch board or try the seeded fictional demo shop.
       </p>
 
-      <div className="mt-5 rounded border border-[#d4d9d2] bg-[#eaede9]/60 p-4">
-        <p className="text-xs font-semibold uppercase tracking-wider text-[#9f390d]">
+      <div className="mt-5 border border-[#c6ccd3] border-l-4 border-l-[#d94f16] bg-[#eef0f3] p-4">
+        <p className="font-mono-num text-[11px] font-semibold uppercase tracking-wider text-[#d94f16]">
           Fictional Demo Company
         </p>
-        <p className="mt-1 text-sm font-medium text-[#161b18]">
+        <p className="mt-1 text-[14px] font-semibold text-[#1a222c]">
           Alder Creek Plumbing &amp; HVAC
         </p>
-        <p className="font-mono-num mt-1 text-xs text-[#525b56]">
+        <p className="font-mono-num mt-1 text-[12px] text-[#5a6572]">
           {demoEmail} / {demoPassword}
         </p>
         <div className="mt-3">
           <DemoLoginButton
             label="One-click demo login"
-            className="w-full rounded border border-[#c24914] bg-[#c24914] px-4 py-2 text-sm font-semibold text-[#ffffff] transition hover:bg-[#9f390d] disabled:opacity-60"
+            className="w-full rounded-[2px] border border-[#d94f16] bg-[#d94f16] px-4 py-2 text-[13px] font-semibold text-[#ffffff] transition hover:bg-[#b53f0f] disabled:opacity-60"
           />
         </div>
       </div>
@@ -69,7 +74,7 @@ export function LoginForm({
         <div>
           <label
             htmlFor="email"
-            className="block text-xs font-semibold uppercase tracking-wide text-[#525b56]"
+            className="font-mono-num block text-[11px] font-semibold uppercase tracking-wider text-[#5a6572]"
           >
             Owner email
           </label>
@@ -80,14 +85,14 @@ export function LoginForm({
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@yourcompany.com"
-            className="mt-1 w-full rounded border border-[#d4d9d2] bg-[#ffffff] px-3 py-2 text-sm text-[#161b18] outline-none focus:border-[#161b18]"
+            className="mt-1 w-full rounded-[2px] border border-[#c6ccd3] bg-[#ffffff] px-3 py-2 text-[13px] text-[#1a222c] outline-none focus:border-[#1a222c]"
           />
         </div>
 
         <div>
           <label
             htmlFor="password"
-            className="block text-xs font-semibold uppercase tracking-wide text-[#525b56]"
+            className="font-mono-num block text-[11px] font-semibold uppercase tracking-wider text-[#5a6572]"
           >
             Password
           </label>
@@ -97,13 +102,13 @@ export function LoginForm({
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="mt-1 w-full rounded border border-[#d4d9d2] bg-[#ffffff] px-3 py-2 text-sm text-[#161b18] outline-none focus:border-[#161b18]"
+            className="mt-1 w-full rounded-[2px] border border-[#c6ccd3] bg-[#ffffff] px-3 py-2 text-[13px] text-[#1a222c] outline-none focus:border-[#1a222c]"
           />
         </div>
 
         {error ? (
           <p
-            className="rounded border border-red-300 bg-red-50 px-3 py-2 text-xs font-medium text-red-900"
+            className="border border-[#d94f16] border-l-4 bg-[#eef0f3] px-3 py-2 text-[12px] font-medium text-[#b53f0f]"
             role="alert"
           >
             {error}
@@ -113,15 +118,15 @@ export function LoginForm({
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded bg-[#161b18] px-4 py-2.5 text-sm font-semibold text-[#ffffff] transition hover:bg-[#2b332e] disabled:opacity-60"
+          className="w-full rounded-[2px] bg-[#161d25] px-4 py-2.5 text-[13px] font-semibold text-[#eef1f4] transition hover:bg-[#232d39] disabled:opacity-60"
         >
           {loading ? "Signing in..." : "Sign in"}
         </button>
       </form>
 
-      <p className="mt-5 text-center text-xs text-[#525b56]">
+      <p className="mt-5 border-t border-[#c6ccd3] pt-4 text-center text-[12px] text-[#5a6572]">
         Need a new company workspace?{" "}
-        <Link href="/signup" className="font-semibold text-[#c24914] hover:underline">
+        <Link href="/signup" className="font-semibold text-[#d94f16] hover:underline">
           Create company account
         </Link>
       </p>

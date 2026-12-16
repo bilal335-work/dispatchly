@@ -17,39 +17,38 @@ import {
   JobStatusBadge,
   LiveIndicator,
   PriorityBadge,
+  STATUS_TICK_COLORS,
 } from "@/components/StatusBadge";
 import { useDispatchRealtime } from "@/components/useDispatchRealtime";
+import { Logo } from "@/components/Logo";
 
-function getBigActionConfig(status: JobStatus): {
-  label: string;
-  cls: string;
-} {
+function getSecondaryActionCls(status: JobStatus): string {
   switch (status) {
     case "EN_ROUTE":
-      return {
-        label: "Start Route (En route)",
-        cls: "bg-amber-600 text-white hover:bg-amber-700",
-      };
+      return "border border-[#2563a8] bg-[#ffffff] text-[#2563a8] hover:bg-[#eef0f3]";
     case "ON_SITE":
-      return {
-        label: "Arrived On Site",
-        cls: "bg-[#166534] text-white hover:bg-[#14532d]",
-      };
+      return "border border-[#1e7a4f] bg-[#ffffff] text-[#1e7a4f] hover:bg-[#eef0f3]";
     case "COMPLETED":
-      return {
-        label: "Mark Job Completed",
-        cls: "bg-[#161b18] text-white hover:bg-[#2b332e]",
-      };
+      return "border border-[#161d25] bg-[#161d25] text-[#eef1f4] hover:bg-[#232d39]";
     case "NEEDS_FOLLOW_UP":
-      return {
-        label: "Needs Follow-up",
-        cls: "border border-red-300 bg-red-50 text-red-900 hover:bg-red-100",
-      };
+      return "border border-[#d94f16] bg-[#ffffff] text-[#b53f0f] hover:bg-[#eef0f3]";
     case "SCHEDULED":
-      return {
-        label: "Return to Scheduled",
-        cls: "border border-[#d4d9d2] bg-[#ffffff] text-[#161b18] hover:bg-[#eaede9]",
-      };
+      return "border border-[#c6ccd3] bg-[#ffffff] text-[#1a222c] hover:bg-[#eef0f3]";
+  }
+}
+
+function getPrimaryActionLabel(status: JobStatus): string {
+  switch (status) {
+    case "EN_ROUTE":
+      return "Start Route (En route)";
+    case "ON_SITE":
+      return "Arrived On Site";
+    case "COMPLETED":
+      return "Mark Job Completed";
+    case "NEEDS_FOLLOW_UP":
+      return "Flag Needs Follow-up";
+    case "SCHEDULED":
+      return "Return to Scheduled";
   }
 }
 
@@ -74,6 +73,7 @@ export function TechMobileClient({
   const [selectedTechId, setSelectedTechId] = useState<string>(
     initialTechId || activeTechs[0]?.id || ""
   );
+  const [focusedJobId, setFocusedJobId] = useState<string | null>(null);
   const [jobs, setJobs] = useState<DispatchJob[]>(initialJobs);
   const [showCompleted, setShowCompleted] = useState(false);
   const [busyJobId, setBusyJobId] = useState<string | null>(null);
@@ -112,6 +112,19 @@ export function TechMobileClient({
       return true;
     });
   }, [jobs, selectedTechId, showCompleted]);
+
+  const currentJob = useMemo(() => {
+    if (techJobs.length === 0) return null;
+    if (focusedJobId) {
+      const match = techJobs.find((j) => j.id === focusedJobId);
+      if (match) return match;
+    }
+    return (
+      techJobs.find((j) => j.status === "ON_SITE") ??
+      techJobs.find((j) => j.status === "EN_ROUTE") ??
+      techJobs[0]
+    );
+  }, [techJobs, focusedJobId]);
 
   async function handleStatusTap(job: DispatchJob, toStatus: JobStatus) {
     setBusyJobId(job.id);
@@ -169,247 +182,320 @@ export function TechMobileClient({
     }
   }
 
+  const currentAllowed = currentJob
+    ? getAllowedNextStatuses(currentJob.status)
+    : [];
+  const currentPrimaryNext =
+    currentAllowed.find(
+      (s) => s === "EN_ROUTE" || s === "ON_SITE" || s === "COMPLETED"
+    ) ?? currentAllowed[0];
+  const currentSecondaryNext = currentAllowed.filter(
+    (s) => s !== currentPrimaryNext
+  );
+
   return (
-    <div className="mx-auto max-w-lg space-y-4 pb-10">
-      <section className="rounded-md border border-[#d4d9d2] bg-[#ffffff] p-4">
-        <div className="flex items-center justify-between gap-2">
-          <div>
-            <p className="font-mono-num text-[11px] font-semibold uppercase tracking-wider text-[#c24914]">
-              Technician Route View
-            </p>
-            <h1 className="text-lg font-bold text-[#161b18]">Today&apos;s Stops</h1>
+    <div className="mx-auto max-w-lg space-y-3 overflow-x-hidden pb-10 text-[13px]">
+      <section className="border border-[#c6ccd3] bg-[#ffffff]">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#2a3441] bg-[#161d25] px-4 py-3 text-[#eef1f4]">
+          <div className="flex items-center gap-2.5">
+            <Logo size={22} variant="dark" />
+            <div>
+              <p className="font-mono-num text-[10px] font-semibold uppercase tracking-wider text-[#93a1af]">
+                Technician Route View
+              </p>
+              <h1 className="text-[16px] font-bold leading-tight text-[#eef1f4]">
+                Today&apos;s Stops
+              </h1>
+            </div>
           </div>
           <LiveIndicator
+            dark
             state={connectionState}
             lastUpdatedLabel={formatTime(lastUpdatedAt, company.timezone)}
           />
         </div>
 
-        <div className="mt-3">
-          <label
-            htmlFor="tech-select"
-            className="block text-xs font-semibold uppercase tracking-wide text-[#525b56]"
-          >
-            Active technician
-          </label>
-          <select
-            id="tech-select"
-            value={selectedTechId}
-            onChange={(e) => setSelectedTechId(e.target.value)}
-            className="mt-1 min-h-[44px] w-full rounded border border-[#d4d9d2] bg-[#f4f5f3] px-3 py-2 text-base font-semibold text-[#161b18] outline-none focus:border-[#161b18]"
-          >
-            {activeTechs.map((tech) => (
-              <option key={tech.id} value={tech.id}>
-                {tech.name} {tech.vanNumber ? `(${tech.vanNumber})` : ""}
-              </option>
-            ))}
-          </select>
-        </div>
+        <div className="space-y-3 p-3.5">
+          <div>
+            <label
+              htmlFor="tech-select"
+              className="font-mono-num block text-[11px] font-semibold uppercase tracking-wider text-[#5a6572]"
+            >
+              Active technician
+            </label>
+            <select
+              id="tech-select"
+              value={selectedTechId}
+              onChange={(e) => {
+                setSelectedTechId(e.target.value);
+                setFocusedJobId(null);
+              }}
+              className="mt-1 min-h-[44px] w-full rounded-[2px] border border-[#c6ccd3] bg-[#eef0f3] px-3 py-2 text-[14px] font-semibold text-[#1a222c] outline-none focus:border-[#1a222c]"
+            >
+              {activeTechs.map((tech) => (
+                <option key={tech.id} value={tech.id}>
+                  {tech.name} {tech.vanNumber ? `(${tech.vanNumber})` : ""}
+                </option>
+              ))}
+            </select>
+          </div>
 
-        <div className="mt-3 flex items-center justify-between border-t border-[#eaede9] pt-3 text-xs">
-          <span className="font-medium text-[#525b56]">
-            {techJobs.length} job{techJobs.length === 1 ? "" : "s"} shown
-          </span>
-          <button
-            type="button"
-            onClick={() => setShowCompleted((v) => !v)}
-            className="rounded border border-[#d4d9d2] bg-[#ffffff] px-3 py-1.5 font-semibold text-[#161b18] hover:bg-[#eaede9]"
-          >
-            {showCompleted ? "Hide completed" : "Show completed"}
-          </button>
+          <div className="flex items-center justify-between border-t border-[#c6ccd3] pt-2.5 text-[12px]">
+            <span className="font-mono-num font-medium text-[#5a6572]">
+              {techJobs.length} stop{techJobs.length === 1 ? "" : "s"} in queue
+            </span>
+            <button
+              type="button"
+              onClick={() => setShowCompleted((v) => !v)}
+              className="rounded-[2px] border border-[#c6ccd3] bg-[#ffffff] px-3 py-1.5 text-[12px] font-semibold text-[#1a222c] hover:bg-[#eef0f3]"
+            >
+              {showCompleted ? "Hide completed" : "Show completed"}
+            </button>
+          </div>
         </div>
       </section>
 
       {error ? (
         <div
-          className="rounded border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-900"
+          className="border border-[#d94f16] border-l-4 bg-[#ffffff] px-4 py-3 text-[13px] font-semibold text-[#b53f0f]"
           role="alert"
         >
           {error}
         </div>
       ) : null}
 
-      {techJobs.length === 0 ? (
-        <div className="rounded-md border border-[#d4d9d2] bg-[#ffffff] p-8 text-center">
-          <p className="text-base font-semibold text-[#161b18]">
+      {!currentJob ? (
+        <div className="border border-[#c6ccd3] bg-[#ffffff] p-6">
+          <p className="font-mono-num text-[11px] font-semibold uppercase tracking-wider text-[#5a6572]">
+            Queue Empty
+          </p>
+          <p className="mt-1 text-[15px] font-bold text-[#1a222c]">
             No open jobs on this route right now.
           </p>
-          <p className="mt-1 text-sm text-[#525b56]">
+          <p className="mt-1 text-[13px] text-[#5a6572]">
             New assignments from the dispatcher board appear here automatically.
           </p>
         </div>
       ) : (
-        <div className="space-y-4">
-          {techJobs.map((job) => {
-            const allowed = getAllowedNextStatuses(job.status);
-            const primaryNext =
-              allowed.find(
-                (s) =>
-                  s === "EN_ROUTE" || s === "ON_SITE" || s === "COMPLETED"
-              ) ?? allowed[0];
-            const secondaryNext = allowed.filter((s) => s !== primaryNext);
-            const isBusy = busyJobId === job.id;
+        <>
+          <article
+            className={`border border-[#aeb6c0] border-l-4 ${
+              currentJob.priority === "URGENT"
+                ? "border-l-[#d94f16]"
+                : STATUS_TICK_COLORS[currentJob.status] ?? "border-l-[#161d25]"
+            } bg-[#ffffff]`}
+          >
+            <div className="flex items-center justify-between gap-2 border-b border-[#c6ccd3] bg-[#eef0f3] px-4 py-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-mono-num bg-[#161d25] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#eef1f4]">
+                  Current Stop
+                </span>
+                <span className="font-mono-num text-[13px] font-bold text-[#1a222c]">
+                  {currentJob.jobNumber}
+                </span>
+                <PriorityBadge priority={currentJob.priority} />
+              </div>
+              <JobStatusBadge status={currentJob.status} />
+            </div>
 
-            return (
-              <article
-                key={job.id}
-                className={`rounded-md border bg-[#ffffff] p-4 ${
-                  job.priority === "URGENT"
-                    ? "border-l-4 border-[#d4d9d2] border-l-[#c24914]"
-                    : "border-[#d4d9d2]"
-                }`}
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono-num text-sm font-bold text-[#525b56]">
-                      {job.jobNumber}
-                    </span>
-                    <PriorityBadge priority={job.priority} />
-                  </div>
-                  <JobStatusBadge status={job.status} />
-                </div>
+            <div className="p-4">
+              <h2 className="text-[18px] font-bold leading-snug text-[#1a222c]">
+                {currentJob.title}
+              </h2>
 
-                <h2 className="mt-2 text-lg font-bold leading-snug text-[#161b18]">
-                  {job.title}
-                </h2>
-
-                <div className="mt-2 space-y-1.5 text-sm text-[#525b56]">
-                  <p className="flex items-center gap-2 font-medium text-[#161b18]">
-                    <User className="h-4 w-4 shrink-0 text-[#525b56]" />
-                    <span>
-                      {job.customer.name}
-                      {job.customer.contactName &&
-                      job.customer.contactName !== job.customer.name
-                        ? ` - ${job.customer.contactName}`
-                        : ""}
-                    </span>
-                  </p>
-                  <p className="flex items-start gap-2">
-                    <MapPin className="mt-0.5 h-4 w-4 shrink-0" />
-                    <span>{job.serviceAddress}</span>
-                  </p>
-                  <p className="font-mono-num flex items-center gap-2 text-xs font-medium">
-                    <Clock className="h-4 w-4 shrink-0" />
-                    <span>
-                      {formatTimeRange(
-                        job.scheduledStartAt,
-                        job.scheduledEndAt,
-                        company.timezone
-                      )}
-                    </span>
-                  </p>
-                </div>
-
-                {job.customer.accessNotes ? (
-                  <div className="mt-3 rounded border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950">
-                    <span className="font-bold">Access note:</span>{" "}
-                    {job.customer.accessNotes}
-                  </div>
-                ) : null}
-
-                {job.summary ? (
-                  <p className="mt-2.5 text-sm text-[#525b56]">{job.summary}</p>
-                ) : null}
-
-                {job.customer.phone ? (
-                  <a
-                    href={`tel:${job.customer.phone}`}
-                    className="mt-3 flex min-h-[44px] w-full items-center justify-center gap-2 rounded border border-[#d4d9d2] bg-[#f4f5f3] px-4 py-2 text-sm font-semibold text-[#161b18] active:bg-[#eaede9]"
-                  >
-                    <Phone className="h-4 w-4" />
-                    Call {job.customer.phone}
-                  </a>
-                ) : null}
-
-                {primaryNext ? (
-                  <div className="mt-4 space-y-2 border-t border-[#eaede9] pt-4">
-                    {(() => {
-                      const cfg = getBigActionConfig(primaryNext);
-                      return (
-                        <button
-                          type="button"
-                          disabled={isBusy}
-                          onClick={() => handleStatusTap(job, primaryNext)}
-                          className={`min-h-[52px] w-full rounded-md px-4 py-3 text-base font-bold transition disabled:opacity-50 ${cfg.cls}`}
-                        >
-                          {isBusy ? "Updating..." : cfg.label}
-                        </button>
-                      );
-                    })()}
-
-                    {secondaryNext.length > 0 ? (
-                      <div className="grid grid-cols-2 gap-2">
-                        {secondaryNext.map((nextStatus) => {
-                          const cfg = getBigActionConfig(nextStatus);
-                          return (
-                            <button
-                              key={nextStatus}
-                              type="button"
-                              disabled={isBusy}
-                              onClick={() => handleStatusTap(job, nextStatus)}
-                              className={`min-h-[44px] rounded px-3 py-2 text-xs font-semibold transition disabled:opacity-50 ${cfg.cls}`}
-                            >
-                              {STATUS_LABELS[nextStatus]}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    ) : null}
-                  </div>
-                ) : (
-                  <div className="mt-4 border-t border-[#eaede9] pt-3 text-xs font-medium text-[#525b56]">
-                    Completed
-                    {job.completedAt
-                      ? ` at ${formatTime(job.completedAt, company.timezone)}`
+              <div className="mt-2.5 space-y-1.5 text-[13px] text-[#5a6572]">
+                <p className="flex items-center gap-2 font-medium text-[#1a222c]">
+                  <User className="h-4 w-4 shrink-0 text-[#5a6572]" />
+                  <span className="min-w-0 truncate">
+                    {currentJob.customer.name}
+                    {currentJob.customer.contactName &&
+                    currentJob.customer.contactName !== currentJob.customer.name
+                      ? ` - ${currentJob.customer.contactName}`
                       : ""}
-                  </div>
-                )}
+                  </span>
+                </p>
+                <p className="flex items-start gap-2">
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span className="break-words">{currentJob.serviceAddress}</span>
+                </p>
+                <p className="font-mono-num flex items-center gap-2 text-[12px] font-medium text-[#1a222c]">
+                  <Clock className="h-4 w-4 shrink-0 text-[#5a6572]" />
+                  <span>
+                    {formatTimeRange(
+                      currentJob.scheduledStartAt,
+                      currentJob.scheduledEndAt,
+                      company.timezone
+                    )}
+                  </span>
+                </p>
+              </div>
 
-                <form
-                  onSubmit={(e) => handleAddFieldNote(e, job.id)}
-                  className="mt-3 flex gap-2 border-t border-[#eaede9] pt-3"
+              {currentJob.customer.accessNotes ? (
+                <div className="mt-3 border border-[#c6ccd3] border-l-[3px] border-l-[#d94f16] bg-[#eef0f3] px-3 py-2 text-[12px] text-[#1a222c]">
+                  <span className="font-bold">Access note:</span>{" "}
+                  {currentJob.customer.accessNotes}
+                </div>
+              ) : null}
+
+              {currentJob.summary ? (
+                <p className="mt-2.5 text-[13px] text-[#5a6572]">
+                  {currentJob.summary}
+                </p>
+              ) : null}
+
+              {currentJob.customer.phone ? (
+                <a
+                  href={`tel:${currentJob.customer.phone}`}
+                  className="font-mono-num mt-3 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[2px] border border-[#c6ccd3] bg-[#eef0f3] px-4 py-2 text-[13px] font-semibold text-[#1a222c] active:bg-[#d8dde3]"
                 >
-                  <input
-                    type="text"
-                    value={noteInputs[job.id] ?? ""}
-                    onChange={(e) =>
-                      setNoteInputs((prev) => ({
-                        ...prev,
-                        [job.id]: e.target.value,
-                      }))
-                    }
-                    placeholder="Add field note..."
-                    className="min-h-[44px] flex-1 rounded border border-[#d4d9d2] px-3 py-2 text-sm outline-none focus:border-[#161b18]"
-                  />
-                  <button
-                    type="submit"
-                    disabled={isBusy || !(noteInputs[job.id] ?? "").trim()}
-                    aria-label="Send field note"
-                    className="inline-flex min-h-[44px] items-center justify-center rounded bg-[#161b18] px-4 text-sm font-semibold text-[#ffffff] disabled:opacity-40"
-                  >
-                    <Send className="h-4 w-4" />
-                  </button>
-                </form>
+                  <Phone className="h-4 w-4" />
+                  Call {currentJob.customer.phone}
+                </a>
+              ) : null}
 
-                {job.notes.length > 0 ? (
-                  <ul className="mt-2.5 space-y-1.5">
-                    {job.notes.slice(-2).map((n) => (
-                      <li
-                        key={n.id}
-                        className="rounded bg-[#f4f5f3] px-2.5 py-1.5 text-xs text-[#525b56]"
-                      >
-                        <span className="font-semibold text-[#161b18]">
-                          {n.authorName}:
-                        </span>{" "}
-                        {n.body}
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-              </article>
-            );
-          })}
-        </div>
+              {currentPrimaryNext ? (
+                <div className="mt-4 space-y-2 border-t border-[#c6ccd3] pt-4">
+                  <button
+                    type="button"
+                    disabled={busyJobId === currentJob.id}
+                    onClick={() => handleStatusTap(currentJob, currentPrimaryNext)}
+                    className="min-h-[52px] w-full rounded-[2px] bg-[#d94f16] px-4 py-3 text-[15px] font-bold text-[#ffffff] transition hover:bg-[#b53f0f] disabled:opacity-50"
+                  >
+                    {busyJobId === currentJob.id
+                      ? "Updating..."
+                      : getPrimaryActionLabel(currentPrimaryNext)}
+                  </button>
+
+                  {currentSecondaryNext.length > 0 ? (
+                    <div className="grid grid-cols-2 gap-2">
+                      {currentSecondaryNext.map((nextStatus) => (
+                        <button
+                          key={nextStatus}
+                          type="button"
+                          disabled={busyJobId === currentJob.id}
+                          onClick={() => handleStatusTap(currentJob, nextStatus)}
+                          className={`min-h-[44px] rounded-[2px] px-3 py-2 text-[12px] font-semibold transition disabled:opacity-50 ${getSecondaryActionCls(
+                            nextStatus
+                          )}`}
+                        >
+                          {STATUS_LABELS[nextStatus]}
+                        </button>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+              ) : (
+                <div className="font-mono-num mt-4 border-t border-[#c6ccd3] pt-3 text-[12px] font-medium text-[#5a6572]">
+                  Completed
+                  {currentJob.completedAt
+                    ? ` at ${formatTime(currentJob.completedAt, company.timezone)}`
+                    : ""}
+                </div>
+              )}
+
+              <form
+                onSubmit={(e) => handleAddFieldNote(e, currentJob.id)}
+                className="mt-3 flex gap-2 border-t border-[#c6ccd3] pt-3"
+              >
+                <input
+                  type="text"
+                  value={noteInputs[currentJob.id] ?? ""}
+                  onChange={(e) =>
+                    setNoteInputs((prev) => ({
+                      ...prev,
+                      [currentJob.id]: e.target.value,
+                    }))
+                  }
+                  placeholder="Add field note..."
+                  className="min-h-[44px] min-w-0 flex-1 rounded-[2px] border border-[#c6ccd3] px-3 py-2 text-[14px] text-[#1a222c] outline-none focus:border-[#1a222c]"
+                />
+                <button
+                  type="submit"
+                  disabled={
+                    busyJobId === currentJob.id ||
+                    !(noteInputs[currentJob.id] ?? "").trim()
+                  }
+                  aria-label="Send field note"
+                  className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-[2px] bg-[#161d25] px-4 text-[13px] font-semibold text-[#eef1f4] disabled:opacity-40"
+                >
+                  <Send className="h-4 w-4" />
+                </button>
+              </form>
+
+              {currentJob.notes.length > 0 ? (
+                <ul className="mt-2.5 divide-y divide-[#c6ccd3] border border-[#c6ccd3] bg-[#eef0f3]">
+                  {currentJob.notes.slice(-2).map((n) => (
+                    <li key={n.id} className="px-2.5 py-1.5 text-[12px] text-[#5a6572]">
+                      <span className="font-semibold text-[#1a222c]">
+                        {n.authorName}:
+                      </span>{" "}
+                      {n.body}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+          </article>
+
+          <section className="border border-[#c6ccd3] bg-[#ffffff]">
+            <div className="flex items-center justify-between border-b border-[#c6ccd3] bg-[#eef0f3] px-3.5 py-2">
+              <h2 className="font-mono-num text-[11px] font-bold uppercase tracking-wider text-[#5a6572]">
+                Route Schedule ({techJobs.length})
+              </h2>
+              <span className="font-mono-num text-[10px] uppercase tracking-wider text-[#5a6572]">
+                Tap row to focus
+              </span>
+            </div>
+
+            <div className="divide-y divide-[#c6ccd3]">
+              {techJobs.map((job) => {
+                const isSelected = job.id === currentJob.id;
+                const tickCls =
+                  STATUS_TICK_COLORS[job.status] ?? "border-l-[#5a6572]";
+                return (
+                  <button
+                    key={job.id}
+                    type="button"
+                    onClick={() => setFocusedJobId(job.id)}
+                    className={`flex min-h-[48px] w-full items-center justify-between gap-2 border-l-[3px] ${tickCls} px-3 py-2.5 text-left transition ${
+                      isSelected ? "bg-[#eef0f3]" : "bg-[#ffffff] hover:bg-[#eef0f3]/60"
+                    }`}
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="font-mono-num text-[11px] font-bold text-[#1a222c]">
+                          {job.jobNumber}
+                        </span>
+                        <span className="font-mono-num text-[11px] text-[#5a6572]">
+                          {formatTimeRange(
+                            job.scheduledStartAt,
+                            job.scheduledEndAt,
+                            company.timezone
+                          )}
+                        </span>
+                        <PriorityBadge priority={job.priority} />
+                      </div>
+                      <p className="mt-0.5 truncate text-[13px] font-semibold text-[#1a222c]">
+                        {job.title}
+                      </p>
+                      <p className="truncate text-[11px] text-[#5a6572]">
+                        {job.customer.name} · {job.serviceAddress}
+                      </p>
+                    </div>
+                    <div className="flex shrink-0 flex-col items-end gap-1">
+                      <JobStatusBadge status={job.status} />
+                      {isSelected ? (
+                        <span className="font-mono-num text-[10px] font-semibold uppercase tracking-wider text-[#d94f16]">
+                          Active
+                        </span>
+                      ) : null}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        </>
       )}
     </div>
   );

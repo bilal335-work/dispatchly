@@ -5,13 +5,13 @@ import "./globals.css";
 const ibmPlexSans = IBM_Plex_Sans({
   subsets: ["latin"],
   variable: "--font-sans",
-  weight: ["400", "500", "600", "700"],
+  weight: ["300", "400", "500", "600", "700"],
 });
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
-  weight: ["400", "500", "600"],
+  weight: ["300", "400", "500", "600"],
 });
 
 export const metadata: Metadata = {
@@ -30,7 +30,7 @@ export default function RootLayout({
       lang="en"
       className={`${ibmPlexSans.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="min-h-screen bg-[#f4f5f3] text-[#161b18]">
+      <body className="min-h-screen bg-[#e9ebee] text-[#1a222c]">
         {children}
       </body>
     </html>

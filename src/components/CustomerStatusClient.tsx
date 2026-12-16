@@ -6,6 +6,7 @@ import type { PublicCustomerJobView } from "@/lib/dispatch/customer-link";
 import { formatTime, formatTimeRange } from "@/lib/format";
 import { JobStatusBadge, LiveIndicator } from "@/components/StatusBadge";
 import { useDispatchRealtime } from "@/components/useDispatchRealtime";
+import { Logo } from "@/components/Logo";
 
 const PROGRESS_STEPS = [
   { key: "SCHEDULED", label: "Scheduled" },
@@ -61,29 +62,33 @@ export function CustomerStatusClient({
   const tz = job.company.timezone;
 
   return (
-    <div className="min-h-screen bg-[#f4f5f3] px-4 py-8 text-[#161b18]">
-      <div className="mx-auto max-w-lg space-y-4">
-        <header className="rounded-md border border-[#d4d9d2] bg-[#ffffff] p-5">
+    <div className="min-h-screen bg-[#e9ebee] px-4 py-8 text-[#1a222c]">
+      <div className="mx-auto max-w-lg space-y-3">
+        <header className="border border-[#aeb6c0] bg-[#161d25] p-4 text-[#eef1f4]">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <p className="font-mono-num text-[11px] font-semibold uppercase tracking-wider text-[#c24914]">
-                Service Status Link
-              </p>
-              <h1 className="text-lg font-bold text-[#161b18]">
-                {job.company.name}
-              </h1>
+            <div className="flex items-center gap-2.5">
+              <Logo size={24} variant="dark" />
+              <div>
+                <p className="font-mono-num text-[10px] font-semibold uppercase tracking-wider text-[#93a1af]">
+                  Service Status Link
+                </p>
+                <h1 className="text-[16px] font-bold text-[#eef1f4]">
+                  {job.company.name}
+                </h1>
+              </div>
             </div>
             <LiveIndicator
+              dark
               state={connectionState}
               lastUpdatedLabel={formatTime(lastUpdatedAt, tz)}
             />
           </div>
           {job.company.phone ? (
-            <p className="mt-2 text-xs text-[#525b56]">
+            <p className="mt-2.5 border-t border-[#2a3441] pt-2 text-[12px] text-[#93a1af]">
               Dispatch desk:{" "}
               <a
                 href={`tel:${job.company.phone}`}
-                className="font-semibold text-[#161b18] hover:underline"
+                className="font-mono-num font-semibold text-[#eef1f4] hover:underline"
               >
                 {job.company.phone}
               </a>
@@ -91,32 +96,32 @@ export function CustomerStatusClient({
           ) : null}
         </header>
 
-        <section className="rounded-md border border-[#d4d9d2] bg-[#ffffff] p-5">
+        <section className="border border-[#c6ccd3] bg-[#ffffff] p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-mono-num text-xs font-bold text-[#525b56]">
+            <span className="font-mono-num text-[12px] font-bold text-[#5a6572]">
               {job.jobNumber} · {job.tradeType}
             </span>
             <JobStatusBadge status={job.status} />
           </div>
 
-          <h2 className="mt-2 text-xl font-bold text-[#161b18]">{job.title}</h2>
+          <h2 className="mt-2 text-xl font-bold text-[#1a222c]">{job.title}</h2>
 
-          <p className="mt-2 flex items-start gap-2 text-sm text-[#525b56]">
+          <p className="mt-2 flex items-start gap-2 text-[13px] text-[#5a6572]">
             <MapPin className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{job.serviceAddress}</span>
           </p>
 
-          <div className="mt-4 rounded border border-[#d4d9d2] bg-[#f4f5f3] p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-[#525b56]">
+          <div className="mt-4 border border-[#c6ccd3] border-l-4 border-l-[#161d25] bg-[#eef0f3] p-4">
+            <p className="font-mono-num text-[11px] font-semibold uppercase tracking-wider text-[#5a6572]">
               Arrival ETA Window
             </p>
-            <p className="font-mono-num mt-1 flex items-center gap-2 text-lg font-bold text-[#161b18]">
-              <Clock className="h-4 w-4 text-[#c24914]" />
+            <p className="font-mono-num mt-1 flex items-center gap-2 text-lg font-bold text-[#1a222c]">
+              <Clock className="h-4 w-4 text-[#2563a8]" />
               {job.etaWindowStart && job.etaWindowEnd
                 ? formatTimeRange(job.etaWindowStart, job.etaWindowEnd, tz)
                 : formatTimeRange(job.scheduledStartAt, job.scheduledEndAt, tz)}
             </p>
-            <p className="font-mono-num mt-1 text-xs text-[#525b56]">
+            <p className="font-mono-num mt-1 text-[11px] text-[#5a6572]">
               Scheduled window:{" "}
               {formatTimeRange(job.scheduledStartAt, job.scheduledEndAt, tz)} (
               {tz})
@@ -124,84 +129,93 @@ export function CustomerStatusClient({
           </div>
 
           {job.status === "NEEDS_FOLLOW_UP" ? (
-            <div className="mt-4 rounded border border-red-300 bg-red-50 p-3.5 text-sm text-red-900">
-              <p className="font-semibold">Follow-up visit required</p>
-              <p className="mt-1 text-xs">
+            <div className="mt-4 border border-[#d94f16] border-l-4 bg-[#eef0f3] p-3.5 text-[13px] text-[#1a222c]">
+              <p className="font-semibold text-[#b53f0f]">
+                Follow-up visit required
+              </p>
+              <p className="mt-1 text-[12px] text-[#5a6572]">
                 Our technician noted that a follow-up visit or part order is needed.
                 Call {job.company.phone || "the dispatch desk"} if you need to
                 reschedule immediately.
               </p>
             </div>
           ) : (
-            <ol className="mt-5 grid grid-cols-4 gap-2" aria-label="Job progress">
+            <ol
+              className="mt-5 grid grid-cols-4 divide-x divide-[#c6ccd3] border border-[#c6ccd3]"
+              aria-label="Job progress"
+            >
               {PROGRESS_STEPS.map((step, idx) => {
                 const done = stepIndex >= idx;
                 const current = stepIndex === idx;
+                const cellCls = current
+                  ? "bg-[#161d25] text-[#eef1f4]"
+                  : done
+                    ? "bg-[#ffffff] text-[#1e7a4f]"
+                    : "bg-[#eef0f3] text-[#5a6572]";
                 return (
-                  <li
-                    key={step.key}
-                    className={`rounded border px-2 py-2.5 text-center ${
-                      current
-                        ? "border-[#161b18] bg-[#161b18] text-[#ffffff]"
-                        : done
-                          ? "border-emerald-300 bg-emerald-50 text-emerald-900"
-                          : "border-[#d4d9d2] bg-[#f4f5f3] text-[#525b56]"
-                    }`}
-                  >
+                  <li key={step.key} className={`px-2 py-2.5 text-center ${cellCls}`}>
                     <CheckCircle2 className="mx-auto h-4 w-4" />
-                    <p className="mt-1 text-[11px] font-semibold">{step.label}</p>
+                    <p className="font-mono-num mt-1 text-[10px] font-semibold uppercase tracking-wider">
+                      {step.label}
+                    </p>
                   </li>
                 );
               })}
             </ol>
           )}
 
-          <dl className="mt-5 grid grid-cols-3 gap-2 border-t border-[#eaede9] pt-4 text-xs">
-            <div>
-              <dt className="text-[#525b56]">En route</dt>
-              <dd className="font-mono-num mt-0.5 font-semibold text-[#161b18]">
+          <dl className="mt-5 grid grid-cols-3 divide-x divide-[#c6ccd3] border border-[#c6ccd3] text-[12px]">
+            <div className="px-3 py-2">
+              <dt className="font-mono-num text-[10px] uppercase tracking-wider text-[#5a6572]">
+                En route
+              </dt>
+              <dd className="font-mono-num mt-0.5 font-semibold text-[#1a222c]">
                 {job.enRouteAt ? formatTime(job.enRouteAt, tz) : "Pending"}
               </dd>
             </div>
-            <div>
-              <dt className="text-[#525b56]">Arrived</dt>
-              <dd className="font-mono-num mt-0.5 font-semibold text-[#161b18]">
+            <div className="px-3 py-2">
+              <dt className="font-mono-num text-[10px] uppercase tracking-wider text-[#5a6572]">
+                Arrived
+              </dt>
+              <dd className="font-mono-num mt-0.5 font-semibold text-[#1a222c]">
                 {job.arrivedAt ? formatTime(job.arrivedAt, tz) : "Pending"}
               </dd>
             </div>
-            <div>
-              <dt className="text-[#525b56]">Completed</dt>
-              <dd className="font-mono-num mt-0.5 font-semibold text-[#161b18]">
+            <div className="px-3 py-2">
+              <dt className="font-mono-num text-[10px] uppercase tracking-wider text-[#5a6572]">
+                Completed
+              </dt>
+              <dd className="font-mono-num mt-0.5 font-semibold text-[#1a222c]">
                 {job.completedAt ? formatTime(job.completedAt, tz) : "Pending"}
               </dd>
             </div>
           </dl>
         </section>
 
-        <section className="rounded-md border border-[#d4d9d2] bg-[#ffffff] p-5">
-          <h3 className="text-xs font-bold uppercase tracking-wide text-[#525b56]">
+        <section className="border border-[#c6ccd3] bg-[#ffffff] p-5">
+          <h3 className="font-mono-num text-[11px] font-bold uppercase tracking-wider text-[#5a6572]">
             Assigned Technician
           </h3>
           {job.technician ? (
             <div className="mt-2.5 flex items-center justify-between gap-3">
               <div>
-                <p className="text-base font-bold text-[#161b18]">
+                <p className="text-[15px] font-bold text-[#1a222c]">
                   {job.technician.name}
                 </p>
-                <p className="flex items-center gap-1.5 text-xs text-[#525b56]">
+                <p className="flex items-center gap-1.5 text-[12px] text-[#5a6572]">
                   <Wrench className="h-3.5 w-3.5" />
                   <span>{job.technician.specialty}</span>
                 </p>
               </div>
               {job.technician.vanNumber ? (
-                <span className="font-mono-num inline-flex items-center gap-1.5 rounded border border-[#d4d9d2] bg-[#eaede9] px-3 py-1.5 text-xs font-bold text-[#161b18]">
+                <span className="font-mono-num inline-flex items-center gap-1.5 border border-[#c6ccd3] bg-[#eef0f3] px-3 py-1.5 text-[12px] font-bold text-[#1a222c]">
                   <Truck className="h-3.5 w-3.5" />
                   {job.technician.vanNumber}
                 </span>
               ) : null}
             </div>
           ) : (
-            <p className="mt-2 text-sm text-[#525b56]">
+            <p className="mt-2 text-[13px] text-[#5a6572]">
               Our dispatcher is assigning the nearest technician for your window.
             </p>
           )}
@@ -209,7 +223,7 @@ export function CustomerStatusClient({
           {job.company.phone ? (
             <a
               href={`tel:${job.company.phone}`}
-              className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#c24914] hover:underline"
+              className="mt-4 inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#d94f16] hover:underline"
             >
               <Phone className="h-3.5 w-3.5" />
               Need to change access info? Call {job.company.phone}
@@ -217,9 +231,9 @@ export function CustomerStatusClient({
           ) : null}
         </section>
 
-        <p className="text-center text-[11px] text-[#525b56]">
-          This link only shows your service window, current status, and assigned
-          technician.
+        <p className="font-mono-num text-center text-[11px] text-[#5a6572]">
+          Scoped status link. Only shows service window, live progress, and
+          assigned van.
         </p>
       </div>
     </div>

@@ -56,9 +56,14 @@ export function SignupForm() {
   }
 
   return (
-    <div className="w-full max-w-lg rounded-md border border-[#d4d9d2] bg-[#ffffff] p-6">
-      <h1 className="text-2xl font-bold text-[#161b18]">Create company account</h1>
-      <p className="mt-1 text-sm text-[#525b56]">
+    <div className="w-full max-w-lg border border-[#c6ccd3] bg-[#ffffff] p-6">
+      <p className="font-mono-num text-[11px] font-semibold uppercase tracking-wider text-[#5a6572]">
+        Workspace Registration
+      </p>
+      <h1 className="mt-1 text-2xl font-bold text-[#1a222c]">
+        Create company account
+      </h1>
+      <p className="mt-1 text-[13px] text-[#5a6572]">
         Set up a clean dispatch board for your own plumbing, HVAC, or maintenance crew.
       </p>
 
@@ -67,7 +72,7 @@ export function SignupForm() {
           <div>
             <label
               htmlFor="name"
-              className="block text-xs font-semibold uppercase tracking-wide text-[#525b56]"
+              className="font-mono-num block text-[11px] font-semibold uppercase tracking-wider text-[#5a6572]"
             >
               Your name
             </label>
@@ -78,13 +83,13 @@ export function SignupForm() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Samira Patel"
-              className="mt-1 w-full rounded border border-[#d4d9d2] px-3 py-2 text-sm outline-none focus:border-[#161b18]"
+              className="mt-1 w-full rounded-[2px] border border-[#c6ccd3] px-3 py-2 text-[13px] text-[#1a222c] outline-none focus:border-[#1a222c]"
             />
           </div>
           <div>
             <label
               htmlFor="email"
-              className="block text-xs font-semibold uppercase tracking-wide text-[#525b56]"
+              className="font-mono-num block text-[11px] font-semibold uppercase tracking-wider text-[#5a6572]"
             >
               Work email
             </label>
@@ -95,7 +100,7 @@ export function SignupForm() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="samira@westsidehvac.com"
-              className="mt-1 w-full rounded border border-[#d4d9d2] px-3 py-2 text-sm outline-none focus:border-[#161b18]"
+              className="mt-1 w-full rounded-[2px] border border-[#c6ccd3] px-3 py-2 text-[13px] text-[#1a222c] outline-none focus:border-[#1a222c]"
             />
           </div>
         </div>
@@ -103,7 +108,7 @@ export function SignupForm() {
         <div>
           <label
             htmlFor="password"
-            className="block text-xs font-semibold uppercase tracking-wide text-[#525b56]"
+            className="font-mono-num block text-[11px] font-semibold uppercase tracking-wider text-[#5a6572]"
           >
             Password (8+ characters)
           </label>
@@ -114,7 +119,7 @@ export function SignupForm() {
             minLength={8}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="mt-1 w-full rounded border border-[#d4d9d2] px-3 py-2 text-sm outline-none focus:border-[#161b18]"
+            className="mt-1 w-full rounded-[2px] border border-[#c6ccd3] px-3 py-2 text-[13px] text-[#1a222c] outline-none focus:border-[#1a222c]"
           />
         </div>
 
@@ -122,7 +127,7 @@ export function SignupForm() {
           <div>
             <label
               htmlFor="companyName"
-              className="block text-xs font-semibold uppercase tracking-wide text-[#525b56]"
+              className="font-mono-num block text-[11px] font-semibold uppercase tracking-wider text-[#5a6572]"
             >
               Company name
             </label>
@@ -133,13 +138,13 @@ export function SignupForm() {
               value={companyName}
               onChange={(e) => setCompanyName(e.target.value)}
               placeholder="Westside Heating & Air"
-              className="mt-1 w-full rounded border border-[#d4d9d2] px-3 py-2 text-sm outline-none focus:border-[#161b18]"
+              className="mt-1 w-full rounded-[2px] border border-[#c6ccd3] px-3 py-2 text-[13px] text-[#1a222c] outline-none focus:border-[#1a222c]"
             />
           </div>
           <div>
             <label
               htmlFor="trade"
-              className="block text-xs font-semibold uppercase tracking-wide text-[#525b56]"
+              className="font-mono-num block text-[11px] font-semibold uppercase tracking-wider text-[#5a6572]"
             >
               Primary trade
             </label>
@@ -148,7 +153,7 @@ export function SignupForm() {
               type="text"
               value={trade}
               onChange={(e) => setTrade(e.target.value)}
-              className="mt-1 w-full rounded border border-[#d4d9d2] px-3 py-2 text-sm outline-none focus:border-[#161b18]"
+              className="mt-1 w-full rounded-[2px] border border-[#c6ccd3] px-3 py-2 text-[13px] text-[#1a222c] outline-none focus:border-[#1a222c]"
             />
           </div>
         </div>
@@ -157,7 +162,7 @@ export function SignupForm() {
           <div>
             <label
               htmlFor="phone"
-              className="block text-xs font-semibold uppercase tracking-wide text-[#525b56]"
+              className="font-mono-num block text-[11px] font-semibold uppercase tracking-wider text-[#5a6572]"
             >
               Dispatch phone
             </label>
@@ -167,13 +172,13 @@ export function SignupForm() {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="(503) 555-0100"
-              className="mt-1 w-full rounded border border-[#d4d9d2] px-3 py-2 text-sm outline-none focus:border-[#161b18]"
+              className="mt-1 w-full rounded-[2px] border border-[#c6ccd3] px-3 py-2 text-[13px] text-[#1a222c] outline-none focus:border-[#1a222c]"
             />
           </div>
           <div>
             <label
               htmlFor="timezone"
-              className="block text-xs font-semibold uppercase tracking-wide text-[#525b56]"
+              className="font-mono-num block text-[11px] font-semibold uppercase tracking-wider text-[#5a6572]"
             >
               Timezone
             </label>
@@ -181,7 +186,7 @@ export function SignupForm() {
               id="timezone"
               value={timezone}
               onChange={(e) => setTimezone(e.target.value)}
-              className="mt-1 w-full rounded border border-[#d4d9d2] bg-[#ffffff] px-3 py-2 text-sm outline-none focus:border-[#161b18]"
+              className="mt-1 w-full rounded-[2px] border border-[#c6ccd3] bg-[#ffffff] px-3 py-2 text-[13px] text-[#1a222c] outline-none focus:border-[#1a222c]"
             >
               {TIMEZONES.map((tz) => (
                 <option key={tz} value={tz}>
@@ -194,7 +199,7 @@ export function SignupForm() {
 
         {error ? (
           <p
-            className="rounded border border-red-300 bg-red-50 px-3 py-2 text-xs font-medium text-red-900"
+            className="border border-[#d94f16] border-l-4 bg-[#eef0f3] px-3 py-2 text-[12px] font-medium text-[#b53f0f]"
             role="alert"
           >
             {error}
@@ -204,15 +209,15 @@ export function SignupForm() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded bg-[#c24914] px-4 py-2.5 text-sm font-semibold text-[#ffffff] transition hover:bg-[#9f390d] disabled:opacity-60"
+          className="w-full rounded-[2px] bg-[#d94f16] px-4 py-2.5 text-[13px] font-semibold text-[#ffffff] transition hover:bg-[#b53f0f] disabled:opacity-60"
         >
           {loading ? "Creating workspace..." : "Create company account"}
         </button>
       </form>
 
-      <p className="mt-5 text-center text-xs text-[#525b56]">
+      <p className="mt-5 border-t border-[#c6ccd3] pt-4 text-center text-[12px] text-[#5a6572]">
         Already have an account?{" "}
-        <Link href="/login" className="font-semibold text-[#161b18] hover:underline">
+        <Link href="/login" className="font-semibold text-[#1a222c] hover:underline">
           Sign in
         </Link>
       </p>

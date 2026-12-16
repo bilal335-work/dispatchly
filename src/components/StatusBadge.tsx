@@ -1,33 +1,51 @@
 import { STATUS_LABELS, isJobStatus } from "@/lib/dispatch/state-machine";
 
+export const STATUS_TICK_COLORS: Record<string, string> = {
+  SCHEDULED: "border-l-[#5a6572]",
+  EN_ROUTE: "border-l-[#2563a8]",
+  ON_SITE: "border-l-[#1e7a4f]",
+  COMPLETED: "border-l-[#aeb6c0]",
+  NEEDS_FOLLOW_UP: "border-l-[#d94f16]",
+};
+
+export const STATUS_BAR_BG: Record<string, string> = {
+  SCHEDULED: "bg-[#5a6572]",
+  EN_ROUTE: "bg-[#2563a8]",
+  ON_SITE: "bg-[#1e7a4f]",
+  COMPLETED: "bg-[#aeb6c0]",
+  NEEDS_FOLLOW_UP: "bg-[#d94f16]",
+};
+
 const STATUS_STYLES: Record<string, string> = {
-  SCHEDULED: "border-slate-300 bg-slate-100 text-slate-800",
-  EN_ROUTE: "border-amber-300 bg-amber-50 text-amber-900",
-  ON_SITE: "border-emerald-300 bg-emerald-50 text-emerald-900",
-  COMPLETED: "border-stone-300 bg-stone-100 text-stone-700",
-  NEEDS_FOLLOW_UP: "border-red-300 bg-red-50 text-red-900",
+  SCHEDULED: "border-[#c6ccd3] border-l-2 border-l-[#5a6572] bg-[#eef0f3] text-[#1a222c]",
+  EN_ROUTE: "border-[#c6ccd3] border-l-2 border-l-[#2563a8] bg-[#ffffff] text-[#2563a8]",
+  ON_SITE: "border-[#c6ccd3] border-l-2 border-l-[#1e7a4f] bg-[#ffffff] text-[#1e7a4f]",
+  COMPLETED: "border-[#c6ccd3] border-l-2 border-l-[#aeb6c0] bg-[#eef0f3] text-[#5a6572]",
+  NEEDS_FOLLOW_UP:
+    "border-[#c6ccd3] border-l-2 border-l-[#d94f16] bg-[#ffffff] text-[#b53f0f]",
 };
 
 const DOT_STYLES: Record<string, string> = {
-  SCHEDULED: "bg-slate-500",
-  EN_ROUTE: "bg-amber-600",
-  ON_SITE: "bg-emerald-600",
-  COMPLETED: "bg-stone-500",
-  NEEDS_FOLLOW_UP: "bg-red-600",
+  SCHEDULED: "bg-[#5a6572]",
+  EN_ROUTE: "bg-[#2563a8]",
+  ON_SITE: "bg-[#1e7a4f]",
+  COMPLETED: "bg-[#aeb6c0]",
+  NEEDS_FOLLOW_UP: "bg-[#d94f16]",
 };
 
 export function JobStatusBadge({ status }: { status: string }) {
   const label = isJobStatus(status) ? STATUS_LABELS[status] : status;
   const cls =
-    STATUS_STYLES[status] ?? "border-[#d4d9d2] bg-[#eaede9] text-[#525b56]";
-  const dotCls = DOT_STYLES[status] ?? "bg-[#525b56]";
+    STATUS_STYLES[status] ??
+    "border-[#c6ccd3] border-l-2 border-l-[#5a6572] bg-[#eef0f3] text-[#5a6572]";
+  const dotCls = DOT_STYLES[status] ?? "bg-[#5a6572]";
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded border px-2 py-0.5 text-xs font-semibold ${cls}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-none border px-1.5 py-0.5 text-[11px] font-semibold leading-none ${cls}`}
     >
-      <span className={`h-1.5 w-1.5 rounded-full ${dotCls}`} aria-hidden="true" />
-      {label}
+      <span className={`h-1.5 w-1.5 shrink-0 ${dotCls}`} aria-hidden="true" />
+      <span>{label}</span>
     </span>
   );
 }
@@ -35,7 +53,7 @@ export function JobStatusBadge({ status }: { status: string }) {
 export function PriorityBadge({ priority }: { priority: string }) {
   if (priority !== "URGENT") return null;
   return (
-    <span className="inline-flex items-center rounded border border-[#c24914]/40 bg-[#c24914]/10 px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#9f390d]">
+    <span className="font-mono-num inline-flex items-center rounded-none bg-[#d94f16] px-1.5 py-0.5 text-[10px] font-semibold uppercase leading-none tracking-wider text-[#ffffff]">
       Urgent
     </span>
   );
@@ -46,40 +64,39 @@ export type LiveConnectionState = "live" | "reconnecting" | "polling";
 export function LiveIndicator({
   state,
   lastUpdatedLabel,
+  dark = false,
 }: {
   state: LiveConnectionState;
   lastUpdatedLabel?: string;
+  dark?: boolean;
 }) {
   const label =
     state === "live"
-      ? "Live SSE"
+      ? "LIVE SSE"
       : state === "reconnecting"
-        ? "Reconnecting"
-        : "Live polling";
+        ? "RECONNECTING"
+        : "POLLING";
 
-  const pillCls =
-    state === "live"
-      ? "border-emerald-300 bg-emerald-50 text-emerald-900"
-      : state === "reconnecting"
-        ? "border-amber-300 bg-amber-50 text-amber-900"
-        : "border-slate-300 bg-slate-100 text-slate-800";
+  const containerCls = dark
+    ? "border-[#2e3a48] bg-[#1e2733] text-[#eef1f4]"
+    : "border-[#c6ccd3] bg-[#eef0f3] text-[#1a222c]";
 
   const dotCls =
     state === "live"
-      ? "bg-emerald-600 animate-pulse"
+      ? "bg-[#1e7a4f]"
       : state === "reconnecting"
-        ? "bg-amber-500"
-        : "bg-slate-500";
+        ? "bg-[#d94f16]"
+        : "bg-[#93a1af]";
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded border px-2.5 py-1 text-xs font-medium ${pillCls}`}
+      className={`font-mono-num inline-flex items-center gap-1.5 rounded-none border px-2 py-1 text-[11px] font-medium uppercase tracking-wider ${containerCls}`}
       title="Realtime board updates via Server-Sent Events"
     >
-      <span className={`h-2 w-2 rounded-full ${dotCls}`} aria-hidden="true" />
+      <span className={`h-1.5 w-1.5 shrink-0 ${dotCls}`} aria-hidden="true" />
       <span>{label}</span>
       {lastUpdatedLabel ? (
-        <span className="font-mono-num text-[11px] opacity-75">
+        <span className={dark ? "text-[#93a1af]" : "text-[#5a6572]"}>
           {lastUpdatedLabel}
         </span>
       ) : null}

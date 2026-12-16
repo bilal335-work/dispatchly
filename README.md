@@ -1,3 +1,5 @@
+<img src="docs/logo.svg" alt="Dispatchly logo" width="56" height="56" />
+
 # Dispatchly
 
 Dispatchly is a realtime field-service dispatch app for small plumbing, HVAC, and maintenance crews (5 to 30 technicians). Dispatchers manage today's jobs by technician, assign calls with overlap conflict warnings, track internal job notes, share a scoped ETA status link with customers, and check daily completion and overdue reports. Technicians get a mobile-friendly route page with large one-handed status buttons, and updates stream live across browsers over Server-Sent Events (SSE).

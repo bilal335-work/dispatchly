@@ -61,43 +61,48 @@ export function TeamClient({
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-12">
-      <section className="space-y-4 lg:col-span-8">
-        <div className="rounded-md border border-[#d4d9d2] bg-[#ffffff] p-4">
-          <h1 className="text-xl font-bold text-[#161b18]">Field Technicians</h1>
-          <p className="text-xs text-[#525b56]">
+    <div className="grid gap-4 text-[13px] lg:grid-cols-12">
+      <section className="border border-[#c6ccd3] bg-[#ffffff] lg:col-span-8">
+        <div className="border-b border-[#c6ccd3] bg-[#eef0f3] px-4 py-3">
+          <p className="font-mono-num text-[11px] font-semibold uppercase tracking-wider text-[#5a6572]">
+            Crew Roster · {technicians.filter((t) => t.isActive).length} active lanes
+          </p>
+          <h1 className="text-[18px] font-bold text-[#1a222c]">
+            Field Technicians
+          </h1>
+          <p className="mt-0.5 text-[12px] text-[#5a6572]">
             Active technicians appear as lanes on the dispatch board and in the
             technician mobile route switcher.
           </p>
         </div>
 
-        <div className="divide-y divide-[#d4d9d2] rounded-md border border-[#d4d9d2] bg-[#ffffff]">
+        <div className="divide-y divide-[#c6ccd3]">
           {technicians.map((tech) => (
             <div
               key={tech.id}
-              className="flex flex-wrap items-center justify-between gap-3 p-4"
+              className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 hover:bg-[#eef0f3]/60"
             >
               <div>
                 <div className="flex items-center gap-2">
-                  <h2 className="text-sm font-bold text-[#161b18]">
+                  <h2 className="text-[14px] font-bold text-[#1a222c]">
                     {tech.name}
                   </h2>
                   {tech.vanNumber ? (
-                    <span className="font-mono-num inline-flex items-center gap-1 rounded border border-[#d4d9d2] bg-[#f4f5f3] px-2 py-0.5 text-xs font-medium text-[#161b18]">
+                    <span className="font-mono-num inline-flex items-center gap-1 border border-[#c6ccd3] bg-[#eef0f3] px-2 py-0.5 text-[11px] font-semibold text-[#1a222c]">
                       <Truck className="h-3 w-3" />
                       {tech.vanNumber}
                     </span>
                   ) : null}
                   {!tech.isActive ? (
-                    <span className="rounded border border-stone-300 bg-stone-100 px-1.5 py-0.5 text-[11px] font-medium text-stone-600">
+                    <span className="font-mono-num border border-[#c6ccd3] bg-[#eef0f3] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#5a6572]">
                       Inactive
                     </span>
                   ) : null}
                 </div>
-                <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-[#525b56]">
+                <div className="mt-1 flex flex-wrap items-center gap-3 text-[12px] text-[#5a6572]">
                   <span>{tech.specialty}</span>
                   {tech.phone ? (
-                    <span className="flex items-center gap-1">
+                    <span className="font-mono-num flex items-center gap-1">
                       <Phone className="h-3 w-3" />
                       {tech.phone}
                     </span>
@@ -109,7 +114,7 @@ export function TeamClient({
                 {tech.isActive ? (
                   <Link
                     href={`/tech?techId=${tech.id}`}
-                    className="inline-flex items-center gap-1 rounded border border-[#d4d9d2] bg-[#ffffff] px-2.5 py-1.5 text-xs font-semibold text-[#161b18] hover:bg-[#eaede9]"
+                    className="inline-flex items-center gap-1 rounded-[2px] border border-[#c6ccd3] bg-[#ffffff] px-2.5 py-1.5 text-[12px] font-semibold text-[#1a222c] hover:border-[#1a222c] hover:bg-[#eef0f3]"
                   >
                     <Smartphone className="h-3.5 w-3.5" />
                     Route view
@@ -118,7 +123,7 @@ export function TeamClient({
                 <button
                   type="button"
                   onClick={() => handleToggleActive(tech)}
-                  className="rounded border border-[#d4d9d2] px-2.5 py-1.5 text-xs font-medium text-[#525b56] hover:bg-[#eaede9] hover:text-[#161b18]"
+                  className="rounded-[2px] border border-[#c6ccd3] px-2.5 py-1.5 text-[12px] font-medium text-[#5a6572] hover:border-[#1a222c] hover:bg-[#eef0f3] hover:text-[#1a222c]"
                 >
                   {tech.isActive ? "Deactivate" : "Reactivate"}
                 </button>
@@ -131,15 +136,17 @@ export function TeamClient({
       <aside className="lg:col-span-4">
         <form
           onSubmit={handleCreate}
-          className="space-y-3 rounded-md border border-[#d4d9d2] bg-[#ffffff] p-5"
+          className="space-y-3 border border-[#c6ccd3] bg-[#ffffff] p-5"
         >
-          <div className="flex items-center gap-2 border-b border-[#eaede9] pb-3">
-            <Plus className="h-4 w-4 text-[#c24914]" />
-            <h2 className="text-sm font-bold text-[#161b18]">Add technician</h2>
+          <div className="flex items-center gap-2 border-b border-[#c6ccd3] pb-3">
+            <Plus className="h-4 w-4 text-[#d94f16]" />
+            <h2 className="font-mono-num text-[12px] font-bold uppercase tracking-wider text-[#1a222c]">
+              Add technician
+            </h2>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase text-[#525b56]">
+            <label className="font-mono-num block text-[11px] font-semibold uppercase tracking-wider text-[#5a6572]">
               Full name
             </label>
             <input
@@ -148,12 +155,12 @@ export function TeamClient({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Darius Grant"
-              className="mt-1 w-full rounded border border-[#d4d9d2] px-3 py-1.5 text-sm outline-none focus:border-[#161b18]"
+              className="mt-1 w-full rounded-[2px] border border-[#c6ccd3] px-3 py-1.5 text-[13px] text-[#1a222c] outline-none focus:border-[#1a222c]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase text-[#525b56]">
+            <label className="font-mono-num block text-[11px] font-semibold uppercase tracking-wider text-[#5a6572]">
               Specialty
             </label>
             <input
@@ -161,13 +168,13 @@ export function TeamClient({
               required
               value={specialty}
               onChange={(e) => setSpecialty(e.target.value)}
-              className="mt-1 w-full rounded border border-[#d4d9d2] px-3 py-1.5 text-sm outline-none focus:border-[#161b18]"
+              className="mt-1 w-full rounded-[2px] border border-[#c6ccd3] px-3 py-1.5 text-[13px] text-[#1a222c] outline-none focus:border-[#1a222c]"
             />
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-semibold uppercase text-[#525b56]">
+              <label className="font-mono-num block text-[11px] font-semibold uppercase tracking-wider text-[#5a6572]">
                 Van number
               </label>
               <input
@@ -175,11 +182,11 @@ export function TeamClient({
                 value={vanNumber}
                 onChange={(e) => setVanNumber(e.target.value)}
                 placeholder="Van 18"
-                className="mt-1 w-full rounded border border-[#d4d9d2] px-3 py-1.5 text-sm outline-none focus:border-[#161b18]"
+                className="mt-1 w-full rounded-[2px] border border-[#c6ccd3] px-3 py-1.5 text-[13px] text-[#1a222c] outline-none focus:border-[#1a222c]"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold uppercase text-[#525b56]">
+              <label className="font-mono-num block text-[11px] font-semibold uppercase tracking-wider text-[#5a6572]">
                 Mobile phone
               </label>
               <input
@@ -187,13 +194,13 @@ export function TeamClient({
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="(503) 555-0142"
-                className="mt-1 w-full rounded border border-[#d4d9d2] px-3 py-1.5 text-sm outline-none focus:border-[#161b18]"
+                className="mt-1 w-full rounded-[2px] border border-[#c6ccd3] px-3 py-1.5 text-[13px] text-[#1a222c] outline-none focus:border-[#1a222c]"
               />
             </div>
           </div>
 
           {error ? (
-            <p className="rounded border border-red-300 bg-red-50 px-3 py-2 text-xs text-red-900">
+            <p className="border border-[#d94f16] border-l-4 bg-[#eef0f3] px-3 py-2 text-[12px] text-[#b53f0f]">
               {error}
             </p>
           ) : null}
@@ -201,7 +208,7 @@ export function TeamClient({
           <button
             type="submit"
             disabled={saving}
-            className="w-full rounded bg-[#c24914] px-4 py-2 text-sm font-semibold text-[#ffffff] hover:bg-[#9f390d] disabled:opacity-60"
+            className="w-full rounded-[2px] bg-[#d94f16] px-4 py-2 text-[13px] font-semibold text-[#ffffff] hover:bg-[#b53f0f] disabled:opacity-60"
           >
             {saving ? "Adding..." : "Add technician"}
           </button>
