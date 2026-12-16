@@ -244,55 +244,55 @@ export function JobDetailDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-[#081a30]/60"
+      className="fixed inset-0 z-50 flex justify-end bg-[#e6ebef]/60"
       role="dialog"
       aria-modal="true"
       aria-label={`Job ${job.jobNumber} details`}
     >
-      <div className="flex h-full w-full max-w-xl flex-col border-l border-[#7f9ab0] bg-[#f7fafc] shadow-xl">
-        <div className="flex items-start justify-between border-b border-[#1c3858] bg-[#081a30] px-5 py-4 text-[#edf3f8]">
+      <div className="flex h-full w-full max-w-xl flex-col border-l border-[#b9c6d1] bg-[#fbfcfd] shadow-xl">
+        <div className="flex items-start justify-between border-b border-[#d7dfe6] px-5 py-4 text-[#182a3d]">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono-num text-xs font-bold text-[#9db4ca]">
+              <span className="tabular-nums text-xs font-semibold text-[#55687a]">
                 {job.jobNumber}
               </span>
               <JobStatusBadge status={job.status} />
               <PriorityBadge priority={job.priority} />
             </div>
-            <h2 className="mt-1.5 text-[20px] font-bold leading-snug text-[#edf3f8]">{job.title}</h2>
+            <h2 className="mt-1.5 text-[20px] font-semibold leading-snug text-[#182a3d]">{job.title}</h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-[2px] border border-[#1c3858] p-1 text-[#9db4ca] hover:border-[#7f9ab0] hover:text-[#edf3f8]"
+            className="rounded-md border border-[#d7dfe6] p-1 text-[#55687a] hover:border-[#b9c6d1] hover:text-[#182a3d]"
             aria-label="Close job panel"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="flex-1 divide-y divide-[#b4c5d4] overflow-y-auto">
+        <div className="flex-1 divide-y divide-[#d7dfe6] overflow-y-auto">
           {error ? (
             <div
-              className=" bg-[#e2eaf1] px-5 py-3 text-xs font-semibold text-[#b93c0b]"
+              className="bg-[#e6ebef] px-5 py-3 text-[13px] font-medium text-[#9a3412]"
               role="alert"
             >
               {error}
             </div>
           ) : null}
 
-          <section className="bg-[#e2eaf1] p-5">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#4d6379]">
+          <section className="bg-[#e6ebef] p-5">
+            <p className="text-[12px] font-medium text-[#55687a]">
               Customer and site
             </p>
-            <p className="mt-1 text-sm font-bold text-[#0d2138]">
+            <p className="mt-1 text-sm font-semibold text-[#182a3d]">
               {job.customer.name}
               {job.customer.contactName &&
               job.customer.contactName !== job.customer.name
                 ? ` (${job.customer.contactName})`
                 : ""}
             </p>
-            <div className="mt-2 space-y-1 text-xs text-[#4d6379]">
+            <div className="mt-2 space-y-1 text-xs text-[#55687a]">
               <p className="flex items-center gap-1.5">
                 <MapPin className="h-3.5 w-3.5 shrink-0" />
                 <span>{job.serviceAddress}</span>
@@ -302,7 +302,7 @@ export function JobDetailDrawer({
                   <Phone className="h-3.5 w-3.5 shrink-0" />
                   <a
                     href={`tel:${job.customer.phone}`}
-                    className="font-mono-num font-medium text-[#0d2138] hover:underline"
+                    className="tabular-nums font-medium text-[#182a3d] hover:underline"
                   >
                     {job.customer.phone}
                   </a>
@@ -310,22 +310,22 @@ export function JobDetailDrawer({
               ) : null}
             </div>
             {job.customer.accessNotes ? (
-              <p className="mt-2.5 border border-[#b4c5d4] bg-[#f7fafc] px-2.5 py-1.5 text-xs text-[#0d2138]">
+              <p className="mt-2.5 bg-[#fbfcfd] px-2.5 py-1.5 text-xs text-[#182a3d]">
                 <span className="font-semibold">Access:</span>{" "}
                 {job.customer.accessNotes}
               </p>
             ) : null}
             {job.summary ? (
-              <p className="mt-2 text-xs text-[#4d6379]">{job.summary}</p>
+              <p className="mt-2 text-xs text-[#55687a]">{job.summary}</p>
             ) : null}
           </section>
 
           <section className="space-y-3 p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#4d6379]">
+              <h3 className="text-[12px] font-medium text-[#55687a]">
                 Status transitions
               </h3>
-              <span className="font-mono-num text-[11px] text-[#4d6379]">
+              <span className="tabular-nums text-[11px] text-[#55687a]">
                 {job.enRouteAt
                   ? `En route ${formatTime(job.enRouteAt, timezone)}`
                   : "Not dispatched"}
@@ -339,7 +339,7 @@ export function JobDetailDrawer({
             </div>
 
             {allowedNext.length === 0 ? (
-              <p className="text-xs text-[#4d6379]">
+              <p className="text-xs text-[#55687a]">
                 Completed jobs are closed and cannot transition to another status.
               </p>
             ) : (
@@ -347,7 +347,7 @@ export function JobDetailDrawer({
                 <div>
                   <label
                     htmlFor="drawer-transition-note"
-                    className="block text-[11px] font-semibold uppercase tracking-wider text-[#4d6379]"
+                    className="block text-[12px] font-medium text-[#55687a]"
                   >
                     Status note (optional)
                   </label>
@@ -357,7 +357,7 @@ export function JobDetailDrawer({
                     value={transitionNote}
                     onChange={(e) => setTransitionNote(e.target.value)}
                     placeholder="Optional note to attach with status change"
-                    className="mt-1 w-full rounded-[2px] border border-[#b4c5d4] bg-[#f7fafc] px-3 py-1.5 text-xs text-[#0d2138] outline-none focus:border-[#0d2138]"
+                    className="mt-1 w-full rounded-md border border-[#d7dfe6] bg-[#fbfcfd] px-3 py-1.5 text-xs text-[#182a3d] outline-none focus:border-[#182a3d]"
                   />
                 </div>
                 {routineNext.length > 0 ? (
@@ -369,19 +369,19 @@ export function JobDetailDrawer({
                       const isFollowUp = nextStatus === "NEEDS_FOLLOW_UP";
                       const statusBtnCls =
                         nextStatus === "EN_ROUTE"
-                          ? "border border-[#175f9e] bg-[#175f9e] text-[#ffffff] hover:bg-[#175f9e]"
+                          ? "bg-[#182a3d] text-white hover:bg-[#22394f]"
                           : nextStatus === "ON_SITE"
-                            ? "border border-[#14704a] bg-[#14704a] text-[#ffffff] hover:bg-[#14704a]"
+                            ? "bg-[#182a3d] text-white hover:bg-[#22394f]"
                             : isFollowUp
-                              ? "border border-[#d9480f] bg-[#f7fafc] text-[#b93c0b] hover:bg-[#e2eaf1]"
-                              : "border border-[#b4c5d4] bg-[#f7fafc] text-[#0d2138] hover:bg-[#e2eaf1]";
+                              ? "bg-[#fbfcfd] text-[#9a3412] hover:bg-[#e6ebef]"
+                              : "bg-[#fbfcfd] text-[#182a3d] hover:bg-[#e6ebef]";
                       return (
                         <button
                           key={nextStatus}
                           type="button"
                           disabled={isBusy}
                           onClick={() => handleTransition(nextStatus)}
-                          className={`rounded-[2px] px-3 py-1.5 text-xs font-semibold transition disabled:opacity-50 ${statusBtnCls}`}
+                          className={`rounded-md px-3 py-1.5 text-xs font-semibold transition disabled:opacity-50 ${statusBtnCls}`}
                         >
                           Move to {label}
                         </button>
@@ -390,13 +390,13 @@ export function JobDetailDrawer({
                   </div>
                 ) : null}
                 {canComplete ? (
-                  <div className="flex flex-wrap items-center gap-3 border-t border-[#b4c5d4] pt-3">
+                  <div className="flex flex-wrap items-center gap-3 border-t border-[#d7dfe6] pt-3">
                     <HoldToConfirmButton
                       key={`${job.id}-${job.status}`}
                       disabled={isBusy}
                       onConfirm={() => handleTransition("COMPLETED")}
                     />
-                    <p className="text-[11px] text-[#4d6379]">
+                    <p className="text-[11px] text-[#55687a]">
                       Completing closes the job. It cannot be reopened.
                     </p>
                   </div>
@@ -406,25 +406,25 @@ export function JobDetailDrawer({
           </section>
 
           <section className="p-5">
-            <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#4d6379]">
+            <h3 className="text-[12px] font-medium text-[#55687a]">
               Customer status link
             </h3>
-            <p className="mt-1 max-w-[65ch] text-xs text-[#4d6379]">
+            <p className="mt-1 max-w-[65ch] text-xs text-[#55687a]">
               Scoped token link. Shows status, arrival window, and assigned van without
               exposing internal notes.
             </p>
             <div className="mt-2.5 flex flex-wrap items-center gap-2">
-              <code className="font-mono-num flex-1 truncate rounded-[2px] border border-[#b4c5d4] bg-[#e2eaf1] px-2.5 py-1.5 text-xs text-[#0d2138]">
+              <code className="tabular-nums flex-1 truncate rounded-md bg-[#e6ebef] px-3 py-2 text-xs text-[#182a3d]">
                 {statusLinkPath}
               </code>
               <button
                 type="button"
                 onClick={handleCopyStatusLink}
-                className="inline-flex items-center gap-1 rounded-[2px] border border-[#b4c5d4] bg-[#f7fafc] px-2.5 py-1.5 text-xs font-semibold text-[#0d2138] hover:bg-[#e2eaf1]"
+                className="inline-flex items-center gap-1 rounded-md bg-[#fbfcfd] px-2.5 py-1.5 text-xs font-semibold text-[#182a3d] hover:bg-[#e6ebef]"
               >
                 {copiedLink ? (
                   <>
-                    <Check className="h-3.5 w-3.5 text-[#14704a]" />
+                    <Check className="h-3.5 w-3.5 text-[#2f7a52]" />
                     Copied
                   </>
                 ) : (
@@ -437,7 +437,7 @@ export function JobDetailDrawer({
               <Link
                 href={statusLinkPath}
                 target="_blank"
-                className="inline-flex items-center gap-1 rounded-[2px] border border-[#081a30] bg-[#081a30] px-2.5 py-1.5 text-xs font-semibold text-[#edf3f8] hover:bg-[#0d2748]"
+                className="inline-flex items-center gap-1 rounded-md border border-[#e6ebef] bg-[#e6ebef] px-2.5 py-1.5 text-xs font-semibold text-[#182a3d] hover:bg-[#e6ebef]"
               >
                 Open
                 <ExternalLink className="h-3.5 w-3.5" />
@@ -446,19 +446,19 @@ export function JobDetailDrawer({
           </section>
 
           <form onSubmit={handleSaveAssignment} className="space-y-3 p-5">
-            <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#4d6379]">
+            <h3 className="text-[12px] font-medium text-[#55687a]">
               Assignment &amp; schedule
             </h3>
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="block text-[11px] font-semibold uppercase text-[#4d6379]">
+                <label className="block text-[12px] font-medium text-[#55687a]">
                   Technician
                 </label>
                 <select
                   value={technicianId}
                   onChange={(e) => setTechnicianId(e.target.value)}
-                  className="mt-1 w-full rounded-[2px] border border-[#b4c5d4] bg-[#f7fafc] px-2.5 py-1.5 text-sm text-[#0d2138] outline-none focus:border-[#0d2138]"
+                  className="mt-1 w-full rounded-md border border-[#d7dfe6] bg-[#fbfcfd] px-2.5 py-1.5 text-sm text-[#182a3d] outline-none focus:border-[#182a3d]"
                 >
                   <option value="">Unassigned</option>
                   {activeTechs.map((t) => (
@@ -469,7 +469,7 @@ export function JobDetailDrawer({
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] font-semibold uppercase text-[#4d6379]">
+                <label className="block text-[12px] font-medium text-[#55687a]">
                   Priority
                 </label>
                 <select
@@ -477,7 +477,7 @@ export function JobDetailDrawer({
                   onChange={(e) =>
                     setPriority(e.target.value as "NORMAL" | "URGENT")
                   }
-                  className="mt-1 w-full rounded-[2px] border border-[#b4c5d4] bg-[#f7fafc] px-2.5 py-1.5 text-sm text-[#0d2138] outline-none focus:border-[#0d2138]"
+                  className="mt-1 w-full rounded-md border border-[#d7dfe6] bg-[#fbfcfd] px-2.5 py-1.5 text-sm text-[#182a3d] outline-none focus:border-[#182a3d]"
                 >
                   <option value="NORMAL">Normal</option>
                   <option value="URGENT">Urgent</option>
@@ -490,7 +490,7 @@ export function JobDetailDrawer({
                 <div>
                   <label
                     htmlFor="drawer-date"
-                    className="block text-[11px] font-semibold uppercase text-[#4d6379]"
+                    className="block text-[12px] font-medium text-[#55687a]"
                   >
                     Date
                   </label>
@@ -502,13 +502,13 @@ export function JobDetailDrawer({
                       setDateStr(e.target.value);
                       setTimeError(null);
                     }}
-                    className="font-mono-num mt-1 w-full rounded-[2px] border border-[#b4c5d4] px-2.5 py-1.5 text-sm text-[#0d2138] outline-none focus:border-[#0d2138]"
+                    className="tabular-nums mt-1 w-full rounded-md border border-[#d7dfe6] px-2.5 py-1.5 text-sm text-[#182a3d] outline-none focus:border-[#182a3d]"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="drawer-start-time"
-                    className="block text-[11px] font-semibold uppercase text-[#4d6379]"
+                    className="block text-[12px] font-medium text-[#55687a]"
                   >
                     Start
                   </label>
@@ -522,15 +522,15 @@ export function JobDetailDrawer({
                     }}
                     aria-invalid={timeError ? true : undefined}
                     aria-describedby={timeError ? "drawer-time-error" : undefined}
-                    className={`font-mono-num mt-1 w-full rounded-[2px] border px-2.5 py-1.5 text-sm text-[#0d2138] outline-none focus:border-[#0d2138] ${
-                      timeError ? "border-[#d9480f]" : "border-[#b4c5d4]"
+                    className={`tabular-nums mt-1 w-full rounded-md border px-2.5 py-1.5 text-sm text-[#182a3d] outline-none focus:border-[#182a3d] ${
+                      timeError ? "border-[#c2410c]" : "border-[#d7dfe6]"
                     }`}
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="drawer-end-time"
-                    className="block text-[11px] font-semibold uppercase text-[#4d6379]"
+                    className="block text-[12px] font-medium text-[#55687a]"
                   >
                     End
                   </label>
@@ -544,8 +544,8 @@ export function JobDetailDrawer({
                     }}
                     aria-invalid={timeError ? true : undefined}
                     aria-describedby={timeError ? "drawer-time-error" : undefined}
-                    className={`font-mono-num mt-1 w-full rounded-[2px] border px-2.5 py-1.5 text-sm text-[#0d2138] outline-none focus:border-[#0d2138] ${
-                      timeError ? "border-[#d9480f]" : "border-[#b4c5d4]"
+                    className={`tabular-nums mt-1 w-full rounded-md border px-2.5 py-1.5 text-sm text-[#182a3d] outline-none focus:border-[#182a3d] ${
+                      timeError ? "border-[#c2410c]" : "border-[#d7dfe6]"
                     }`}
                   />
                 </div>
@@ -554,7 +554,7 @@ export function JobDetailDrawer({
                 <p
                   id="drawer-time-error"
                   role="alert"
-                  className="text-xs font-medium text-[#b93c0b]"
+                  className="text-xs font-medium text-[#9a3412]"
                 >
                   {timeError}
                 </p>
@@ -570,7 +570,7 @@ export function JobDetailDrawer({
 
             <div className="flex flex-wrap items-center justify-end gap-3">
               {unacknowledgedConflicts ? (
-                <p id="drawer-save-hint" className="text-xs text-[#4d6379]">
+                <p id="drawer-save-hint" className="text-xs text-[#55687a]">
                   Tick the overlap acknowledgement above to save.
                 </p>
               ) : null}
@@ -581,8 +581,8 @@ export function JobDetailDrawer({
                 aria-describedby={
                   unacknowledgedConflicts ? "drawer-save-hint" : undefined
                 }
-                fillClassName="bg-[#b93c0b]"
-                className={`rounded-[2px] bg-[#d9480f] px-3.5 py-1.5 text-xs font-semibold text-[#ffffff] transition hover:bg-[#b93c0b] ${
+                fillClassName="bg-[#9a3412]"
+                className={`rounded-md bg-[#182a3d] px-3.5 py-1.5 text-xs font-semibold text-[#ffffff] transition hover:bg-[#9a3412] ${
                   busyAction === "save" ? "" : "disabled:opacity-50"
                 }`}
               >
@@ -592,28 +592,30 @@ export function JobDetailDrawer({
           </form>
 
           <section className="space-y-3 p-5">
-            <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#4d6379]">
+            <h3 className="text-[12px] font-medium text-[#55687a]">
               Internal job notes ({job.notes.length})
             </h3>
 
             {job.notes.length === 0 ? (
-              <p className="text-xs text-[#4d6379]">No notes recorded yet.</p>
+              <p className="text-xs text-[#55687a]">No notes recorded yet.</p>
             ) : (
-              <ul className="divide-y divide-[#b4c5d4] border border-[#b4c5d4] bg-[#e2eaf1]">
+              <ul className="divide-y divide-[#d7dfe6] border-y border-[#d7dfe6]">
                 {job.notes.map((note) => (
                   <li key={note.id} className="px-3 py-2 text-xs">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-[#0d2138]">
+                      <span className="font-semibold text-[#182a3d]">
                         {note.authorName}{" "}
-                        <span className="ml-1 border border-[#b4c5d4] bg-[#f7fafc] px-1 py-0.5 text-[10px] font-medium uppercase text-[#4d6379]">
-                          {note.authorRole}
+                        <span className="ml-1 text-[12px] font-normal text-[#55687a]">
+                          {note.authorRole === "TECHNICIAN"
+                            ? "technician"
+                            : "dispatcher"}
                         </span>
                       </span>
-                      <span className="font-mono-num text-[11px] text-[#4d6379]">
+                      <span className="tabular-nums text-[11px] text-[#55687a]">
                         {formatTime(note.createdAt, timezone)}
                       </span>
                     </div>
-                    <p className="mt-1 text-[#0d2138]">{note.body}</p>
+                    <p className="mt-1 text-[#182a3d]">{note.body}</p>
                   </li>
                 ))}
               </ul>
@@ -622,7 +624,7 @@ export function JobDetailDrawer({
             <form onSubmit={handleAddNote} className="space-y-1.5">
               <label
                 htmlFor="drawer-add-note"
-                className="block text-[11px] font-semibold uppercase tracking-wider text-[#4d6379]"
+                className="block text-[12px] font-medium text-[#55687a]"
               >
                 Add a note
               </label>
@@ -633,13 +635,13 @@ export function JobDetailDrawer({
                   value={noteBody}
                   onChange={(e) => setNoteBody(e.target.value)}
                   placeholder="Add dispatch note for field tech..."
-                  className="flex-1 rounded-[2px] border border-[#b4c5d4] px-3 py-1.5 text-xs text-[#0d2138] outline-none focus:border-[#0d2138]"
+                  className="flex-1 rounded-md border border-[#d7dfe6] px-3 py-1.5 text-xs text-[#182a3d] outline-none focus:border-[#182a3d]"
                 />
                 <button
                   type="submit"
                   disabled={isBusy || !noteBody.trim()}
                   title={!noteBody.trim() ? "Write a note first" : undefined}
-                  className="rounded-[2px] bg-[#081a30] px-3 py-1.5 text-xs font-semibold text-[#edf3f8] hover:bg-[#0d2748] disabled:opacity-50"
+                  className="rounded-md bg-[#e6ebef] px-3 py-1.5 text-xs font-semibold text-[#182a3d] hover:bg-[#e6ebef] disabled:opacity-50"
                 >
                   Add note
                 </button>

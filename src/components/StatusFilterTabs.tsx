@@ -180,7 +180,7 @@ export function StatusFilterTabs({
         <span
           ref={pillRef}
           aria-hidden="true"
-          className="status-pill-glide pointer-events-none absolute top-0 left-0 z-0 rounded-[2px] border-b-2 border-b-[#d9480f] bg-[#081a30]"
+          className="status-pill-glide pointer-events-none absolute top-0 left-0 z-0 rounded-full bg-[#e6ebef]"
           style={{
             left: `${pill.left}px`,
             top: `${pill.top}px`,
@@ -206,18 +206,18 @@ export function StatusFilterTabs({
             type="button"
             aria-pressed={active}
             onClick={() => onChange(option.value)}
-            className={`relative z-10 inline-flex items-center gap-1.5 rounded-[2px] border px-2.5 py-1 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d9480f] ${
+            className={`relative z-10 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c2410c] ${
               active
-                ? `border-[#081a30] text-[#edf3f8] ${pill ? "bg-transparent" : "border-b-2 border-b-[#d9480f] bg-[#081a30]"}`
-                : "border-[#b4c5d4] bg-[#f7fafc] text-[#4d6379] hover:border-[#7f9ab0] hover:text-[#0d2138]"
+                ? `font-semibold text-[#182a3d] ${pill ? "bg-transparent" : "bg-[#e6ebef]"}`
+                : "font-medium text-[#55687a] hover:text-[#182a3d]"
             }`}
           >
-            <span className="font-cond text-[12px] font-bold uppercase tracking-wider">
+            <span className="text-[13px]">
               {option.label}
             </span>
             <span
-              className={`font-mono-num text-[11px] font-semibold ${
-                active ? "text-[#9db4ca]" : "text-[#4d6379]"
+              className={`tabular-nums text-[12px] ${
+                active ? "text-[#55687a]" : "text-[#55687a]"
               }`}
             >
               {option.count}

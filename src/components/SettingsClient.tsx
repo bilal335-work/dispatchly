@@ -54,15 +54,15 @@ export function SettingsClient({
 
   return (
     <div className="mx-auto max-w-2xl text-[13px]">
-      <div className="border border-[#b4c5d4] bg-[#f7fafc]">
-        <div className="border-b border-[#b4c5d4] bg-[#e2eaf1] px-5 py-3.5">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#4d6379]">
-            Workspace Profile
+      <div className="bg-[#fbfcfd]">
+        <div className="border-b border-[#d7dfe6] px-5 py-3.5">
+          <p className="text-[12px] font-medium text-[#55687a]">
+            Settings
           </p>
-          <h1 className="font-cond text-[34px] font-bold uppercase leading-none tracking-wide text-[#0d2138]">
-            Company Settings
+          <h1 className="text-[24px] font-semibold leading-none text-[#182a3d]">
+            Company settings
           </h1>
-          <p className="mt-0.5 max-w-[65ch] text-[12px] text-[#4d6379]">
+          <p className="mt-0.5 max-w-[65ch] text-[12px] text-[#55687a]">
             These details appear on your dispatch board and public customer ETA links.
           </p>
         </div>
@@ -70,7 +70,7 @@ export function SettingsClient({
         <form onSubmit={handleSave} className="space-y-4 p-5">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#4d6379]">
+              <label className="block text-[12px] font-medium text-[#55687a]">
                 Company name
               </label>
               <input
@@ -78,11 +78,11 @@ export function SettingsClient({
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="mt-1 w-full rounded-[2px] border border-[#b4c5d4] px-3 py-2 text-[13px] text-[#0d2138] outline-none focus:border-[#0d2138]"
+                className="mt-1 w-full rounded-md border border-[#d7dfe6] px-3 py-2 text-[13px] text-[#182a3d] outline-none focus:border-[#182a3d]"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#4d6379]">
+              <label className="block text-[12px] font-medium text-[#55687a]">
                 Trade focus
               </label>
               <input
@@ -90,31 +90,31 @@ export function SettingsClient({
                 required
                 value={trade}
                 onChange={(e) => setTrade(e.target.value)}
-                className="mt-1 w-full rounded-[2px] border border-[#b4c5d4] px-3 py-2 text-[13px] text-[#0d2138] outline-none focus:border-[#0d2138]"
+                className="mt-1 w-full rounded-md border border-[#d7dfe6] px-3 py-2 text-[13px] text-[#182a3d] outline-none focus:border-[#182a3d]"
               />
             </div>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#4d6379]">
+              <label className="block text-[12px] font-medium text-[#55687a]">
                 Dispatch phone
               </label>
               <input
                 type="text"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="mt-1 w-full rounded-[2px] border border-[#b4c5d4] px-3 py-2 text-[13px] text-[#0d2138] outline-none focus:border-[#0d2138]"
+                className="mt-1 w-full rounded-md border border-[#d7dfe6] px-3 py-2 text-[13px] text-[#182a3d] outline-none focus:border-[#182a3d]"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#4d6379]">
+              <label className="block text-[12px] font-medium text-[#55687a]">
                 Timezone
               </label>
               <select
                 value={timezone}
                 onChange={(e) => setTimezone(e.target.value)}
-                className="mt-1 w-full rounded-[2px] border border-[#b4c5d4] bg-[#f7fafc] px-3 py-2 text-[13px] text-[#0d2138] outline-none focus:border-[#0d2138]"
+                className="mt-1 w-full rounded-md border border-[#d7dfe6] bg-[#fbfcfd] px-3 py-2 text-[13px] text-[#182a3d] outline-none focus:border-[#182a3d]"
               >
                 {TIMEZONES.map((tz) => (
                   <option key={tz} value={tz}>
@@ -126,24 +126,24 @@ export function SettingsClient({
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#4d6379]">
+            <label className="block text-[12px] font-medium text-[#55687a]">
               Shop address
             </label>
             <input
               type="text"
               value={address}
               onChange={(e) => setAddress(e.target.value)}
-              className="mt-1 w-full rounded-[2px] border border-[#b4c5d4] px-3 py-2 text-[13px] text-[#0d2138] outline-none focus:border-[#0d2138]"
+              className="mt-1 w-full rounded-md border border-[#d7dfe6] px-3 py-2 text-[13px] text-[#182a3d] outline-none focus:border-[#182a3d]"
             />
           </div>
 
           {error ? (
-            <p className="border border-[#d9480f] bg-[#e2eaf1] px-3 py-2 text-[12px] text-[#b93c0b]">
+            <p className="bg-[#e6ebef] px-3 py-2.5 text-[12px] text-[#9a3412]">
               {error}
             </p>
           ) : null}
           {savedMsg ? (
-            <p className="border border-[#14704a] bg-[#e2eaf1] px-3 py-2 text-[12px] font-medium text-[#14704a]">
+            <p className="bg-[#e6ebef] px-3 py-2.5 text-[12px] font-medium text-[#2f7a52]">
               {savedMsg}
             </p>
           ) : null}
@@ -151,7 +151,7 @@ export function SettingsClient({
           <button
             type="submit"
             disabled={saving}
-            className="rounded-[2px] bg-[#d9480f] px-4 py-2 text-[13px] font-semibold text-[#ffffff] hover:bg-[#b93c0b] disabled:opacity-60"
+            className="rounded-md bg-[#182a3d] px-4 py-2 text-[13px] font-semibold text-[#ffffff] hover:bg-[#22394f] disabled:opacity-60"
           >
             {saving ? "Saving..." : "Save settings"}
           </button>

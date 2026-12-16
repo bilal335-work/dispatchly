@@ -25,22 +25,22 @@ import { Logo } from "@/components/Logo";
 function getSecondaryActionCls(status: JobStatus): string {
   switch (status) {
     case "EN_ROUTE":
-      return "border border-[#175f9e] bg-[#f7fafc] text-[#175f9e] hover:bg-[#e2eaf1]";
+      return "border border-[#55687a] bg-[#fbfcfd] text-[#55687a] hover:bg-[#e6ebef]";
     case "ON_SITE":
-      return "border border-[#14704a] bg-[#f7fafc] text-[#14704a] hover:bg-[#e2eaf1]";
+      return "border border-[#2f7a52] bg-[#fbfcfd] text-[#2f7a52] hover:bg-[#e6ebef]";
     case "COMPLETED":
-      return "border border-[#081a30] bg-[#081a30] text-[#edf3f8] hover:bg-[#0d2748]";
+      return "border border-[#e6ebef] bg-[#e6ebef] text-[#182a3d] hover:bg-[#e6ebef]";
     case "NEEDS_FOLLOW_UP":
-      return "border border-[#d9480f] bg-[#f7fafc] text-[#b93c0b] hover:bg-[#e2eaf1]";
+      return "border border-[#c2410c] bg-[#fbfcfd] text-[#9a3412] hover:bg-[#e6ebef]";
     case "SCHEDULED":
-      return "border border-[#b4c5d4] bg-[#f7fafc] text-[#0d2138] hover:bg-[#e2eaf1]";
+      return "bg-[#fbfcfd] text-[#182a3d] hover:bg-[#e6ebef]";
   }
 }
 
 function getPrimaryActionLabel(status: JobStatus): string {
   switch (status) {
     case "EN_ROUTE":
-      return "Start Route (En route)";
+      return "Start route";
     case "ON_SITE":
       return "Arrived On Site";
     case "COMPLETED":
@@ -203,15 +203,12 @@ export function TechMobileClient({
 
   return (
     <div className="mx-auto max-w-lg space-y-3 overflow-x-hidden pb-10 text-[13px]">
-      <section className="border border-[#b4c5d4] bg-[#f7fafc]">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1c3858] bg-[#081a30] px-4 py-3 text-[#edf3f8]">
+      <section className="bg-[#fbfcfd]">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#d7dfe6] px-4 py-3 text-[#182a3d]">
           <div className="flex items-center gap-2.5">
             <Logo size={22} variant="dark" />
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#9db4ca]">
-                Technician route view
-              </p>
-              <h1 className="font-cond text-[30px] font-bold uppercase leading-none tracking-wide text-[#edf3f8]">
+              <h1 className="text-[24px] font-semibold leading-tight text-[#182a3d]">
                 Today&apos;s stops
               </h1>
             </div>
@@ -227,7 +224,7 @@ export function TechMobileClient({
           <div>
             <label
               htmlFor="tech-select"
-              className="block text-[11px] font-semibold uppercase tracking-wider text-[#4d6379]"
+              className="block text-[12px] font-medium text-[#55687a]"
             >
               Active technician
             </label>
@@ -238,7 +235,7 @@ export function TechMobileClient({
                 setSelectedTechId(e.target.value);
                 setFocusedJobId(null);
               }}
-              className="mt-1 min-h-[44px] w-full rounded-[2px] border border-[#b4c5d4] bg-[#e2eaf1] px-3 py-2 text-[14px] font-semibold text-[#0d2138] outline-none focus:border-[#0d2138]"
+              className="mt-1 min-h-[44px] w-full rounded-md border border-[#d7dfe6] bg-[#fbfcfd] px-3 py-2 text-[14px] font-medium text-[#182a3d] outline-none focus:border-[#182a3d]"
             >
               {activeTechs.map((tech) => (
                 <option key={tech.id} value={tech.id}>
@@ -248,15 +245,15 @@ export function TechMobileClient({
             </select>
           </div>
 
-          <div className="flex items-center justify-between border-t border-[#b4c5d4] pt-2.5 text-[12px]">
-            <span className="font-mono-num font-medium text-[#4d6379]">
+          <div className="flex items-center justify-between border-t border-[#d7dfe6] pt-2.5 text-[12px]">
+            <span className="tabular-nums font-medium text-[#55687a]">
               {techJobs.length} stop{techJobs.length === 1 ? "" : "s"} in queue
             </span>
             <button
               type="button"
               aria-pressed={showCompleted}
               onClick={() => setShowCompleted((v) => !v)}
-              className="rounded-[2px] border border-[#b4c5d4] bg-[#f7fafc] px-3 py-1.5 text-[12px] font-semibold text-[#0d2138] hover:bg-[#e2eaf1]"
+              className="rounded-md bg-[#fbfcfd] px-3 py-1.5 text-[12px] font-semibold text-[#182a3d] hover:bg-[#e6ebef]"
             >
               {showCompleted ? "Hide completed" : "Show completed"}
             </button>
@@ -266,7 +263,7 @@ export function TechMobileClient({
 
       {error ? (
         <div
-          className="border border-[#d9480f] bg-[#f7fafc] px-4 py-3 text-[13px] font-semibold text-[#b93c0b]"
+          className="border border-[#c2410c] bg-[#fbfcfd] px-4 py-3 text-[13px] font-semibold text-[#9a3412]"
           role="alert"
         >
           {error}
@@ -275,47 +272,45 @@ export function TechMobileClient({
 
       {!currentJob ? (
         !showCompleted && completedTechJobsCount > 0 ? (
-          <div className="border border-[#b4c5d4] bg-[#f7fafc] p-6">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#14704a]">
+          <div className="bg-[#fbfcfd] p-6">
+            <p className="text-[11px] font-semibold text-[#2f7a52]">
               Route complete
             </p>
-            <p className="mt-1 text-[15px] font-bold text-[#0d2138]">
+            <p className="mt-1 text-[15px] font-semibold text-[#182a3d]">
               All stops done for this route.
             </p>
-            <p className="mt-1 text-[13px] text-[#4d6379]">
+            <p className="mt-1 text-[13px] text-[#55687a]">
               {completedTechJobsCount} completed stop
               {completedTechJobsCount === 1 ? "" : "s"} hidden.
             </p>
             <button
               type="button"
               onClick={() => setShowCompleted(true)}
-              className="mt-3 min-h-[44px] rounded-[2px] border border-[#b4c5d4] bg-[#f7fafc] px-3.5 py-2 text-[12px] font-semibold text-[#0d2138] hover:bg-[#e2eaf1]"
+              className="mt-3 min-h-[44px] rounded-md bg-[#fbfcfd] px-3.5 py-2 text-[12px] font-semibold text-[#182a3d] hover:bg-[#e6ebef]"
             >
               Show completed
             </button>
           </div>
         ) : (
-          <div className="border border-[#b4c5d4] bg-[#f7fafc] p-6">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#4d6379]">
+          <div className="bg-[#fbfcfd] p-6">
+            <p className="text-[12px] font-medium text-[#55687a]">
               Queue empty
             </p>
-            <p className="mt-1 text-[15px] font-bold text-[#0d2138]">
+            <p className="mt-1 text-[15px] font-semibold text-[#182a3d]">
               No open jobs on this route right now.
             </p>
-            <p className="mt-1 text-[13px] text-[#4d6379]">
+            <p className="mt-1 text-[13px] text-[#55687a]">
               New assignments from the dispatcher board appear here automatically.
             </p>
           </div>
         )
       ) : (
         <>
-          <article className="border border-[#7f9ab0] bg-[#f7fafc]">
-            <div className="flex items-center justify-between gap-2 border-b border-[#1c3858] bg-[#0d2748] px-4 py-2.5">
+          <article className="bg-[#fbfcfd]">
+            <div className="flex items-center justify-between gap-2 border-b border-[#d7dfe6] px-4 py-2.5">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="bg-[#d9480f] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
-                  Current stop
-                </span>
-                <span className="font-mono-num text-[13px] font-bold text-[#edf3f8]">
+                <span className="text-[13px] font-medium text-[#55687a]">Current stop</span>
+                <span className="tabular-nums text-[13px] font-semibold text-[#182a3d]">
                   {currentJob.jobNumber}
                 </span>
                 <PriorityBadge priority={currentJob.priority} />
@@ -324,13 +319,13 @@ export function TechMobileClient({
             </div>
 
             <div className="p-4">
-              <h2 className="text-[22px] font-bold leading-snug text-[#0d2138]">
+              <h2 className="text-[22px] font-semibold leading-snug text-[#182a3d]">
                 {currentJob.title}
               </h2>
 
-              <div className="mt-2.5 space-y-1.5 text-[13px] text-[#4d6379]">
-                <p className="flex items-center gap-2 font-medium text-[#0d2138]">
-                  <User className="h-4 w-4 shrink-0 text-[#4d6379]" />
+              <div className="mt-2.5 space-y-1.5 text-[13px] text-[#55687a]">
+                <p className="flex items-center gap-2 font-medium text-[#182a3d]">
+                  <User className="h-4 w-4 shrink-0 text-[#55687a]" />
                   <span className="min-w-0 truncate">
                     {currentJob.customer.name}
                     {currentJob.customer.contactName &&
@@ -343,8 +338,8 @@ export function TechMobileClient({
                   <MapPin className="mt-0.5 h-4 w-4 shrink-0" />
                   <span className="break-words">{currentJob.serviceAddress}</span>
                 </p>
-                <p className="font-mono-num flex items-center gap-2 text-[12px] font-medium text-[#0d2138]">
-                  <Clock className="h-4 w-4 shrink-0 text-[#4d6379]" />
+                <p className="tabular-nums flex items-center gap-2 text-[12px] font-medium text-[#182a3d]">
+                  <Clock className="h-4 w-4 shrink-0 text-[#55687a]" />
                   <span>
                     {formatTimeRange(
                       currentJob.scheduledStartAt,
@@ -356,14 +351,14 @@ export function TechMobileClient({
               </div>
 
               {currentJob.customer.accessNotes ? (
-                <div className="mt-3 border border-[#b4c5d4] bg-[#e2eaf1] px-3 py-2 text-[12px] text-[#0d2138]">
-                  <span className="font-bold">Access note:</span>{" "}
+                <div className="mt-3 bg-[#e6ebef] px-3 py-2.5 text-[13px] text-[#182a3d]">
+                  <span className="font-semibold">Access note:</span>{" "}
                   {currentJob.customer.accessNotes}
                 </div>
               ) : null}
 
               {currentJob.summary ? (
-                <p className="mt-2.5 text-[13px] text-[#4d6379]">
+                <p className="mt-2.5 text-[13px] text-[#55687a]">
                   {currentJob.summary}
                 </p>
               ) : null}
@@ -371,7 +366,7 @@ export function TechMobileClient({
               {currentJob.customer.phone ? (
                 <a
                   href={`tel:${currentJob.customer.phone}`}
-                  className="font-mono-num mt-3 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[2px] border border-[#b4c5d4] bg-[#e2eaf1] px-4 py-2 text-[13px] font-semibold text-[#0d2138] active:bg-[#c3d2de]"
+                  className="tabular-nums mt-3 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md border border-[#d7dfe6] bg-[#e6ebef] px-4 py-2 text-[13px] font-semibold text-[#182a3d] active:bg-[#d7dfe6]"
                 >
                   <Phone className="h-4 w-4" />
                   Call {currentJob.customer.phone}
@@ -379,12 +374,12 @@ export function TechMobileClient({
               ) : null}
 
               {currentPrimaryNext ? (
-                <div className="mt-4 space-y-2 border-t border-[#b4c5d4] pt-4">
+                <div className="mt-4 space-y-2 border-t border-[#d7dfe6] pt-4">
                   <button
                     type="button"
                     disabled={busyJobId === currentJob.id}
                     onClick={() => handleStatusTap(currentJob, currentPrimaryNext)}
-                    className="min-h-[52px] w-full rounded-[2px] bg-[#d9480f] px-4 py-3 text-[15px] font-bold text-[#ffffff] transition hover:bg-[#b93c0b] disabled:opacity-50"
+                    className="min-h-[52px] w-full rounded-md bg-[#182a3d] px-4 py-3 text-[15px] font-semibold text-[#ffffff] transition hover:bg-[#22394f] disabled:opacity-50"
                   >
                     {busyJobId === currentJob.id
                       ? "Updating..."
@@ -399,7 +394,7 @@ export function TechMobileClient({
                           type="button"
                           disabled={busyJobId === currentJob.id}
                           onClick={() => handleStatusTap(currentJob, nextStatus)}
-                          className={`min-h-[44px] rounded-[2px] px-3 py-2 text-[12px] font-semibold transition disabled:opacity-50 ${getSecondaryActionCls(
+                          className={`min-h-[44px] rounded-md px-3 py-2 text-[12px] font-semibold transition disabled:opacity-50 ${getSecondaryActionCls(
                             nextStatus
                           )}`}
                         >
@@ -410,7 +405,7 @@ export function TechMobileClient({
                   ) : null}
                 </div>
               ) : (
-                <div className="font-mono-num mt-4 border-t border-[#b4c5d4] pt-3 text-[12px] font-medium text-[#4d6379]">
+                <div className="tabular-nums mt-4 border-t border-[#d7dfe6] pt-3 text-[12px] font-medium text-[#55687a]">
                   Completed
                   {currentJob.completedAt
                     ? ` at ${formatTime(currentJob.completedAt, company.timezone)}`
@@ -420,11 +415,11 @@ export function TechMobileClient({
 
               <form
                 onSubmit={(e) => handleAddFieldNote(e, currentJob.id)}
-                className="mt-3 space-y-1.5 border-t border-[#b4c5d4] pt-3"
+                className="mt-3 space-y-1.5 border-t border-[#d7dfe6] pt-3"
               >
                 <label
                   htmlFor={`tech-field-note-${currentJob.id}`}
-                  className="block text-[11px] font-semibold uppercase tracking-wider text-[#4d6379]"
+                  className="block text-[12px] font-medium text-[#55687a]"
                 >
                   Field note
                 </label>
@@ -440,7 +435,7 @@ export function TechMobileClient({
                       }))
                     }
                     placeholder="Add field note..."
-                    className="min-h-[44px] min-w-0 flex-1 rounded-[2px] border border-[#b4c5d4] px-3 py-2 text-[14px] text-[#0d2138] outline-none focus:border-[#0d2138]"
+                    className="min-h-[44px] min-w-0 flex-1 rounded-md border border-[#d7dfe6] px-3 py-2 text-[14px] text-[#182a3d] outline-none focus:border-[#182a3d]"
                   />
                   <button
                     type="submit"
@@ -454,7 +449,7 @@ export function TechMobileClient({
                         : undefined
                     }
                     aria-label="Send field note"
-                    className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-[2px] bg-[#081a30] px-4 text-[13px] font-semibold text-[#edf3f8] disabled:opacity-40"
+                    className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-md bg-[#e6ebef] px-4 text-[13px] font-semibold text-[#182a3d] disabled:opacity-40"
                   >
                     <Send className="h-4 w-4" />
                   </button>
@@ -462,10 +457,10 @@ export function TechMobileClient({
               </form>
 
               {currentJob.notes.length > 0 ? (
-                <ul className="mt-2.5 divide-y divide-[#b4c5d4] border border-[#b4c5d4] bg-[#e2eaf1]">
+                <ul className="mt-2.5 divide-y divide-[#d7dfe6] border-y border-[#d7dfe6]">
                   {currentJob.notes.slice(-2).map((n) => (
-                    <li key={n.id} className="px-2.5 py-1.5 text-[12px] text-[#4d6379]">
-                      <span className="font-semibold text-[#0d2138]">
+                    <li key={n.id} className="px-2.5 py-1.5 text-[12px] text-[#55687a]">
+                      <span className="font-semibold text-[#182a3d]">
                         {n.authorName}:
                       </span>{" "}
                       {n.body}
@@ -476,36 +471,36 @@ export function TechMobileClient({
             </div>
           </article>
 
-          <section className="border border-[#b4c5d4] bg-[#f7fafc]">
-            <div className="flex items-center justify-between border-b border-[#b4c5d4] bg-[#e2eaf1] px-3.5 py-2">
-              <h2 className="text-[11px] font-bold uppercase tracking-wider text-[#4d6379]">
+          <section className="bg-[#fbfcfd]">
+            <div className="flex items-center justify-between border-b border-[#d7dfe6] px-3.5 py-2">
+              <h2 className="text-[12px] font-medium text-[#55687a]">
                 Route Schedule ({techJobs.length})
               </h2>
-              <span className="text-[10px] uppercase tracking-wider text-[#4d6379]">
+              <span className="text-[12px] text-[#55687a]">
                 Tap row to focus
               </span>
             </div>
 
-            <div className="ledger-zebra divide-y divide-[#b4c5d4]">
+            <div className="divide-y divide-[#d7dfe6]">
               {techJobs.map((job) => {
                 const isSelected = job.id === currentJob.id;
-                const tickCls = STATUS_BAR_BG[job.status] ?? "bg-[#4d6379]";
+                const tickCls = STATUS_BAR_BG[job.status] ?? "bg-[#55687a]";
                 return (
                   <button
                     key={job.id}
                     type="button"
                     onClick={() => setFocusedJobId(job.id)}
                     className={`flex min-h-[52px] w-full items-center justify-between gap-2 px-3 py-2.5 text-left transition-colors ${
-                      isSelected ? "bg-[#e2eaf1]" : "bg-[#f7fafc] hover:bg-[#e2eaf1]/60"
+                      isSelected ? "bg-[#e6ebef]" : "bg-[#fbfcfd] hover:bg-[#e6ebef]/60"
                     }`}
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span className={`h-2.5 w-2.5 shrink-0 ${tickCls}`} aria-hidden="true" />
-                        <span className="font-mono-num text-[12px] font-bold text-[#0d2138]">
+                        <span className="tabular-nums text-[12px] font-semibold text-[#182a3d]">
                           {job.jobNumber}
                         </span>
-                        <span className="font-mono-num text-[11px] text-[#4d6379]">
+                        <span className="tabular-nums text-[11px] text-[#55687a]">
                           {formatTimeRange(
                             job.scheduledStartAt,
                             job.scheduledEndAt,
@@ -514,17 +509,17 @@ export function TechMobileClient({
                         </span>
                         <PriorityBadge priority={job.priority} />
                       </div>
-                      <p className="mt-0.5 truncate text-[13px] font-semibold text-[#0d2138]">
+                      <p className="mt-0.5 truncate text-[13px] font-semibold text-[#182a3d]">
                         {job.title}
                       </p>
-                      <p className="truncate text-[11px] text-[#4d6379]">
+                      <p className="truncate text-[11px] text-[#55687a]">
                         {job.customer.name} · {job.serviceAddress}
                       </p>
                     </div>
                     <div className="flex shrink-0 flex-col items-end gap-1">
                       <JobStatusBadge status={job.status} />
                       {isSelected ? (
-                        <span className="text-[10px] font-semibold uppercase tracking-wider text-[#d9480f]">
+                        <span className="text-[12px] font-semibold text-[#c2410c]">
                           Active
                         </span>
                       ) : null}

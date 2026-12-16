@@ -78,30 +78,30 @@ export function TeamClient({
 
   return (
     <div className="grid gap-4 text-[13px] lg:grid-cols-12">
-      <section className="border border-[#b4c5d4] bg-[#f7fafc] lg:col-span-8">
-        <div className="border-b border-[#b4c5d4] bg-[#e2eaf1] px-4 py-3">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#4d6379]">
-            Crew Roster · {technicians.filter((t) => t.isActive).length} active lanes
+      <section className="bg-[#fbfcfd] lg:col-span-8">
+        <div className="border-b border-[#d7dfe6] px-4 py-3">
+          <p className="text-[12px] font-medium text-[#55687a]">
+            {technicians.filter((t) => t.isActive).length} active technicians
           </p>
-          <h1 className="font-cond text-[34px] font-bold uppercase leading-none tracking-wide text-[#0d2138]">
-            Field Technicians
+          <h1 className="text-[24px] font-semibold leading-none text-[#182a3d]">
+            Technicians
           </h1>
-          <p className="mt-0.5 max-w-[65ch] text-[12px] text-[#4d6379]">
+          <p className="mt-0.5 max-w-[65ch] text-[12px] text-[#55687a]">
             Active technicians appear as lanes on the dispatch board and in the
             technician mobile route switcher.
           </p>
         </div>
 
-        <div className="ledger-zebra divide-y divide-[#b4c5d4]">
+        <div className="divide-y divide-[#d7dfe6]">
           {technicians.length === 0 ? (
             <div className="p-6">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#4d6379]">
+              <p className="text-[12px] font-medium text-[#55687a]">
                 No Technicians
               </p>
-              <p className="mt-1 text-[14px] font-bold text-[#0d2138]">
+              <p className="mt-1 text-[14px] font-semibold text-[#182a3d]">
                 No technicians yet.
               </p>
-              <p className="mt-1 max-w-[65ch] text-[13px] text-[#4d6379]">
+              <p className="mt-1 max-w-[65ch] text-[13px] text-[#55687a]">
                 Add the first technician with the add technician form. Active
                 technicians become board lanes.
               </p>
@@ -110,29 +110,29 @@ export function TeamClient({
             technicians.map((tech) => (
             <div
               key={tech.id}
-              className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 hover:bg-[#e2eaf1]/60"
+              className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 hover:bg-[#e6ebef]/60"
             >
               <div>
                 <div className="flex items-center gap-2">
-                  <h2 className="text-[14px] font-bold text-[#0d2138]">
+                  <h2 className="text-[14px] font-semibold text-[#182a3d]">
                     {tech.name}
                   </h2>
                   {tech.vanNumber ? (
-                    <span className="font-mono-num inline-flex items-center gap-1 border border-[#b4c5d4] bg-[#e2eaf1] px-2 py-0.5 text-[11px] font-semibold text-[#0d2138]">
+                    <span className="tabular-nums inline-flex items-center gap-1 text-[12px] text-[#55687a]">
                       <Truck className="h-3 w-3" />
                       {tech.vanNumber}
                     </span>
                   ) : null}
                   {!tech.isActive ? (
-                    <span className="border border-[#b4c5d4] bg-[#e2eaf1] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#4d6379]">
+                    <span className="text-[12px] text-[#55687a]">
                       Inactive
                     </span>
                   ) : null}
                 </div>
-                <div className="mt-1 flex flex-wrap items-center gap-3 text-[12px] text-[#4d6379]">
+                <div className="mt-1 flex flex-wrap items-center gap-3 text-[12px] text-[#55687a]">
                   <span>{tech.specialty}</span>
                   {tech.phone ? (
-                    <span className="font-mono-num flex items-center gap-1">
+                    <span className="tabular-nums flex items-center gap-1">
                       <Phone className="h-3 w-3" />
                       {tech.phone}
                     </span>
@@ -144,7 +144,7 @@ export function TeamClient({
                 {tech.isActive ? (
                   <Link
                     href={`/tech?techId=${tech.id}`}
-                    className="inline-flex items-center gap-1 rounded-[2px] border border-[#b4c5d4] bg-[#f7fafc] px-2.5 py-1.5 text-[12px] font-semibold text-[#0d2138] hover:border-[#0d2138] hover:bg-[#e2eaf1]"
+                    className="inline-flex items-center gap-1 rounded-md bg-[#fbfcfd] px-2.5 py-1.5 text-[12px] font-semibold text-[#182a3d] hover:border-[#182a3d] hover:bg-[#e6ebef]"
                   >
                     <Smartphone className="h-3.5 w-3.5" />
                     Route view
@@ -165,17 +165,17 @@ export function TeamClient({
       <aside className="lg:col-span-4">
         <form
           onSubmit={handleCreate}
-          className="space-y-3 border border-[#b4c5d4] bg-[#f7fafc] p-5"
+          className="space-y-3 bg-[#fbfcfd] p-5"
         >
-          <div className="flex items-center gap-2 border-b border-[#b4c5d4] pb-3">
-            <Plus className="h-4 w-4 text-[#d9480f]" />
-            <h2 className="text-[12px] font-bold uppercase tracking-wider text-[#0d2138]">
+          <div className="flex items-center gap-2 border-b border-[#d7dfe6] pb-3">
+            <Plus className="h-4 w-4 text-[#c2410c]" />
+            <h2 className="text-[12px] font-semibold text-[#182a3d]">
               Add technician
             </h2>
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#4d6379]">
+            <label className="block text-[12px] font-medium text-[#55687a]">
               Full name
             </label>
             <input
@@ -184,12 +184,12 @@ export function TeamClient({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Darius Grant"
-              className="mt-1 w-full rounded-[2px] border border-[#b4c5d4] px-3 py-1.5 text-[13px] text-[#0d2138] outline-none focus:border-[#0d2138]"
+              className="mt-1 w-full rounded-md border border-[#d7dfe6] px-3 py-1.5 text-[13px] text-[#182a3d] outline-none focus:border-[#182a3d]"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#4d6379]">
+            <label className="block text-[12px] font-medium text-[#55687a]">
               Specialty
             </label>
             <input
@@ -197,13 +197,13 @@ export function TeamClient({
               required
               value={specialty}
               onChange={(e) => setSpecialty(e.target.value)}
-              className="mt-1 w-full rounded-[2px] border border-[#b4c5d4] px-3 py-1.5 text-[13px] text-[#0d2138] outline-none focus:border-[#0d2138]"
+              className="mt-1 w-full rounded-md border border-[#d7dfe6] px-3 py-1.5 text-[13px] text-[#182a3d] outline-none focus:border-[#182a3d]"
             />
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#4d6379]">
+              <label className="block text-[12px] font-medium text-[#55687a]">
                 Van number
               </label>
               <input
@@ -211,11 +211,11 @@ export function TeamClient({
                 value={vanNumber}
                 onChange={(e) => setVanNumber(e.target.value)}
                 placeholder="Van 18"
-                className="mt-1 w-full rounded-[2px] border border-[#b4c5d4] px-3 py-1.5 text-[13px] text-[#0d2138] outline-none focus:border-[#0d2138]"
+                className="mt-1 w-full rounded-md border border-[#d7dfe6] px-3 py-1.5 text-[13px] text-[#182a3d] outline-none focus:border-[#182a3d]"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#4d6379]">
+              <label className="block text-[12px] font-medium text-[#55687a]">
                 Mobile phone
               </label>
               <input
@@ -223,13 +223,13 @@ export function TeamClient({
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="(503) 555-0142"
-                className="mt-1 w-full rounded-[2px] border border-[#b4c5d4] px-3 py-1.5 text-[13px] text-[#0d2138] outline-none focus:border-[#0d2138]"
+                className="mt-1 w-full rounded-md border border-[#d7dfe6] px-3 py-1.5 text-[13px] text-[#182a3d] outline-none focus:border-[#182a3d]"
               />
             </div>
           </div>
 
           {error ? (
-            <p className="border border-[#d9480f] bg-[#e2eaf1] px-3 py-2 text-[12px] text-[#b93c0b]">
+            <p className="bg-[#e6ebef] px-3 py-2.5 text-[12px] text-[#9a3412]">
               {error}
             </p>
           ) : null}
@@ -237,7 +237,7 @@ export function TeamClient({
           <button
             type="submit"
             disabled={saving}
-            className="w-full rounded-[2px] bg-[#d9480f] px-4 py-2 text-[13px] font-semibold text-[#ffffff] hover:bg-[#b93c0b] disabled:opacity-60"
+            className="w-full rounded-md bg-[#182a3d] px-4 py-2 text-[13px] font-semibold text-[#ffffff] hover:bg-[#22394f] disabled:opacity-60"
           >
             {saving ? "Adding..." : "Add technician"}
           </button>

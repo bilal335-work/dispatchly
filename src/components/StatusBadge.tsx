@@ -1,55 +1,51 @@
 import { STATUS_LABELS, isJobStatus } from "@/lib/dispatch/state-machine";
 
 export const STATUS_BAR_BG: Record<string, string> = {
-  SCHEDULED: "bg-[#0d2138]",
-  EN_ROUTE: "bg-[#175f9e]",
-  ON_SITE: "bg-[#14704a]",
-  COMPLETED: "bg-[#64798d]",
-  NEEDS_FOLLOW_UP: "bg-[#9a6206]",
-};
-
-const STATUS_STYLES: Record<string, string> = {
-  SCHEDULED:
-    "border-[#b4c5d4] bg-[#e2eaf1] text-[#0d2138]",
-  EN_ROUTE:
-    "border-[#b4c5d4] bg-[#f7fafc] text-[#175f9e]",
-  ON_SITE:
-    "border-[#b4c5d4] bg-[#f7fafc] text-[#14704a]",
-  COMPLETED:
-    "border-[#b4c5d4] bg-[#e9eff4] text-[#4d6379]",
-  NEEDS_FOLLOW_UP:
-    "border-[#9a6206]/45 bg-[#f7ead2] text-[#9a6206]",
+  SCHEDULED: "bg-[#182a3d]",
+  EN_ROUTE: "bg-[#55687a]",
+  ON_SITE: "bg-[#2f7a52]",
+  COMPLETED: "bg-[#71859a]",
+  NEEDS_FOLLOW_UP: "bg-[#c2410c]",
 };
 
 const DOT_STYLES: Record<string, string> = {
-  SCHEDULED: "bg-[#0d2138]",
-  EN_ROUTE: "bg-[#175f9e]",
-  ON_SITE: "bg-[#14704a]",
-  COMPLETED: "bg-[#64798d]",
-  NEEDS_FOLLOW_UP: "bg-[#9a6206]",
+  SCHEDULED: "bg-[#182a3d]",
+  EN_ROUTE: "bg-[#55687a]",
+  ON_SITE: "bg-[#2f7a52]",
+  COMPLETED: "bg-[#71859a]",
+  NEEDS_FOLLOW_UP: "bg-[#c2410c]",
 };
 
+const TEXT_STYLES: Record<string, string> = {
+  SCHEDULED: "text-[#182a3d]",
+  EN_ROUTE: "text-[#55687a]",
+  ON_SITE: "text-[#2f7a52]",
+  COMPLETED: "text-[#55687a]",
+  NEEDS_FOLLOW_UP: "text-[#9a3412]",
+};
+
+/* Status is a plain word with a small dot, not a pill. */
 export function JobStatusBadge({ status }: { status: string }) {
   const label = isJobStatus(status) ? STATUS_LABELS[status] : status;
-  const cls =
-    STATUS_STYLES[status] ??
-    "border-[#b4c5d4] bg-[#e2eaf1] text-[#0d2138]";
-  const dotCls = DOT_STYLES[status] ?? "bg-[#0d2138]";
+  const dotCls = DOT_STYLES[status] ?? "bg-[#182a3d]";
+  const textCls = TEXT_STYLES[status] ?? "text-[#182a3d]";
 
   return (
     <span
-      className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-none border px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide leading-none ${cls}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[12px] font-medium ${textCls}`}
     >
-      <span className={`h-1.5 w-1.5 shrink-0 ${dotCls}`} aria-hidden="true" />
+      <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dotCls}`} aria-hidden="true" />
       <span>{label}</span>
     </span>
   );
 }
 
+/* Urgency is one plain orange word, shown once. */
 export function PriorityBadge({ priority }: { priority: string }) {
   if (priority !== "URGENT") return null;
   return (
-    <span className="inline-flex items-center rounded-none bg-[#d9480f] px-1.5 py-0.5 text-[10px] font-bold uppercase leading-none tracking-wider text-[#f7fafc]">
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[12px] font-medium text-[#9a3412]">
+      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#c2410c]" aria-hidden="true" />
       Urgent
     </span>
   );
@@ -60,7 +56,6 @@ export type LiveConnectionState = "live" | "reconnecting" | "polling";
 export function LiveIndicator({
   state,
   lastUpdatedLabel,
-  dark = false,
 }: {
   state: LiveConnectionState;
   lastUpdatedLabel?: string;
@@ -68,33 +63,27 @@ export function LiveIndicator({
 }) {
   const label =
     state === "live"
-      ? "LIVE SSE"
+      ? "Live"
       : state === "reconnecting"
-        ? "RECONNECTING"
-        : "POLLING";
-
-  const containerCls = dark
-    ? "border-[#1c3858] bg-[#0d2748] text-[#edf3f8]"
-    : "border-[#b4c5d4] bg-[#f7fafc] text-[#0d2138]";
+        ? "Reconnecting"
+        : "Polling";
 
   const dotCls =
     state === "live"
-      ? "bg-[#14704a] ring-1 ring-[#edf3f8]/30"
+      ? "bg-[#2f7a52]"
       : state === "reconnecting"
-        ? "bg-[#d9480f]"
-        : "bg-[#64798d]";
+        ? "bg-[#c2410c]"
+        : "bg-[#71859a]";
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-none border px-2 py-1 text-[11px] font-bold uppercase tracking-wider ${containerCls}`}
+      className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#55687a]"
       title="Realtime board updates via Server-Sent Events"
     >
-      <span className={`h-2 w-2 shrink-0 ${dotCls}`} aria-hidden="true" />
+      <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dotCls}`} aria-hidden="true" />
       <span>{label}</span>
       {lastUpdatedLabel ? (
-        <span className={`font-mono-num ${dark ? "text-[#9db4ca]" : "text-[#4d6379]"}`}>
-          {lastUpdatedLabel}
-        </span>
+        <span className="tabular-nums text-[#71859a]">{lastUpdatedLabel}</span>
       ) : null}
     </span>
   );

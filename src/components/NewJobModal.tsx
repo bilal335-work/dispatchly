@@ -184,23 +184,23 @@ export function NewJobModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#081a30]/60 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#e6ebef]/60 p-4"
       role="dialog"
       aria-modal="true"
       aria-label="New dispatch job"
     >
-      <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-none border border-[#7f9ab0] bg-[#f7fafc] shadow-lg">
-        <div className="flex items-center justify-between border-b border-[#1c3858] bg-[#081a30] px-5 py-3.5 text-[#edf3f8]">
+      <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-md bg-[#fbfcfd] shadow-lg">
+        <div className="flex items-center justify-between border-b border-[#d7dfe6] px-5 py-3.5 text-[#182a3d]">
           <div>
-            <p className="text-[10px] uppercase tracking-wider text-[#9db4ca]">
+            <p className="text-[12px] text-[#55687a]">
               Dispatch intake
             </p>
-            <h2 className="font-cond text-[26px] font-bold uppercase leading-none tracking-wide text-[#edf3f8]">Create dispatch job</h2>
+            <h2 className="text-[26px] font-semibold leading-none text-[#182a3d]">Create dispatch job</h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-[2px] border border-[#1c3858] p-1 text-[#9db4ca] hover:border-[#7f9ab0] hover:text-[#edf3f8]"
+            className="rounded-md border border-[#d7dfe6] p-1 text-[#55687a] hover:border-[#b9c6d1] hover:text-[#182a3d]"
             aria-label="Close"
           >
             <X className="h-4 w-4" />
@@ -209,21 +209,21 @@ export function NewJobModal({
 
         <form onSubmit={handleSubmit} className="space-y-4 p-5">
           {customers.length === 0 ? (
-            <p className="border border-[#b4c5d4] bg-[#e2eaf1] p-3 text-xs text-[#0d2138]">
+            <p className="bg-[#e6ebef] p-3.5 text-[13px] text-[#182a3d]">
               Add at least one customer on the Customers page before creating a job.
             </p>
           ) : null}
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#4d6379]">
+              <label className="block text-[12px] font-medium text-[#55687a]">
                 Customer
               </label>
               <select
                 required
                 value={customerId}
                 onChange={(e) => handleCustomerChange(e.target.value)}
-                className="mt-1 w-full rounded-[2px] border border-[#b4c5d4] bg-[#f7fafc] px-3 py-2 text-sm text-[#0d2138] outline-none focus:border-[#0d2138]"
+                className="mt-1 w-full rounded-md border border-[#d7dfe6] bg-[#fbfcfd] px-3 py-2 text-sm text-[#182a3d] outline-none focus:border-[#182a3d]"
               >
                 {customers.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -233,13 +233,13 @@ export function NewJobModal({
               </select>
             </div>
             <div>
-              <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#4d6379]">
+              <label className="block text-[12px] font-medium text-[#55687a]">
                 Assign technician
               </label>
               <select
                 value={technicianId}
                 onChange={(e) => setTechnicianId(e.target.value)}
-                className="mt-1 w-full rounded-[2px] border border-[#b4c5d4] bg-[#f7fafc] px-3 py-2 text-sm text-[#0d2138] outline-none focus:border-[#0d2138]"
+                className="mt-1 w-full rounded-md border border-[#d7dfe6] bg-[#fbfcfd] px-3 py-2 text-sm text-[#182a3d] outline-none focus:border-[#182a3d]"
               >
                 <option value="">Unassigned (queue)</option>
                 {activeTechs.map((t) => (
@@ -252,7 +252,7 @@ export function NewJobModal({
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#4d6379]">
+            <label className="block text-[12px] font-medium text-[#55687a]">
               Job title
             </label>
             <input
@@ -261,20 +261,20 @@ export function NewJobModal({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Replace failing sump pump float switch"
-              className="mt-1 w-full rounded-[2px] border border-[#b4c5d4] px-3 py-2 text-sm text-[#0d2138] outline-none focus:border-[#0d2138]"
+              className="mt-1 w-full rounded-md border border-[#d7dfe6] px-3 py-2 text-sm text-[#182a3d] outline-none focus:border-[#182a3d]"
             />
           </div>
 
           <div className="space-y-2">
             <div className="grid gap-4 sm:grid-cols-3">
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#4d6379]">
+                <label className="block text-[12px] font-medium text-[#55687a]">
                   Trade
                 </label>
                 <select
                   value={tradeType}
                   onChange={(e) => setTradeType(e.target.value)}
-                  className="mt-1 w-full rounded-[2px] border border-[#b4c5d4] bg-[#f7fafc] px-3 py-2 text-sm text-[#0d2138] outline-none focus:border-[#0d2138]"
+                  className="mt-1 w-full rounded-md border border-[#d7dfe6] bg-[#fbfcfd] px-3 py-2 text-sm text-[#182a3d] outline-none focus:border-[#182a3d]"
                 >
                   <option value="Plumbing">Plumbing</option>
                   <option value="HVAC">HVAC</option>
@@ -282,7 +282,7 @@ export function NewJobModal({
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#4d6379]">
+                <label className="block text-[12px] font-medium text-[#55687a]">
                   Priority
                 </label>
                 <select
@@ -290,7 +290,7 @@ export function NewJobModal({
                   onChange={(e) =>
                     setPriority(e.target.value as "NORMAL" | "URGENT")
                   }
-                  className="mt-1 w-full rounded-[2px] border border-[#b4c5d4] bg-[#f7fafc] px-3 py-2 text-sm text-[#0d2138] outline-none focus:border-[#0d2138]"
+                  className="mt-1 w-full rounded-md border border-[#d7dfe6] bg-[#fbfcfd] px-3 py-2 text-sm text-[#182a3d] outline-none focus:border-[#182a3d]"
                 >
                   <option value="NORMAL">Normal</option>
                   <option value="URGENT">Urgent</option>
@@ -299,7 +299,7 @@ export function NewJobModal({
               <div>
                 <label
                   htmlFor="new-job-date"
-                  className="block text-[11px] font-semibold uppercase tracking-wider text-[#4d6379]"
+                  className="block text-[12px] font-medium text-[#55687a]"
                 >
                   Date
                 </label>
@@ -312,7 +312,7 @@ export function NewJobModal({
                     setDateStr(e.target.value);
                     setTimeError(null);
                   }}
-                  className="font-mono-num mt-1 w-full rounded-[2px] border border-[#b4c5d4] px-3 py-2 text-sm text-[#0d2138] outline-none focus:border-[#0d2138]"
+                  className="tabular-nums mt-1 w-full rounded-md border border-[#d7dfe6] px-3 py-2 text-sm text-[#182a3d] outline-none focus:border-[#182a3d]"
                 />
               </div>
             </div>
@@ -321,7 +321,7 @@ export function NewJobModal({
               <div>
                 <label
                   htmlFor="new-job-start-time"
-                  className="block text-[11px] font-semibold uppercase tracking-wider text-[#4d6379]"
+                  className="block text-[12px] font-medium text-[#55687a]"
                 >
                   Scheduled start
                 </label>
@@ -336,15 +336,15 @@ export function NewJobModal({
                   }}
                   aria-invalid={timeError ? true : undefined}
                   aria-describedby={timeError ? "new-job-time-error" : undefined}
-                  className={`font-mono-num mt-1 w-full rounded-[2px] border px-3 py-2 text-sm text-[#0d2138] outline-none focus:border-[#0d2138] ${
-                    timeError ? "border-[#d9480f]" : "border-[#b4c5d4]"
+                  className={`tabular-nums mt-1 w-full rounded-md border px-3 py-2 text-sm text-[#182a3d] outline-none focus:border-[#182a3d] ${
+                    timeError ? "border-[#c2410c]" : "border-[#d7dfe6]"
                   }`}
                 />
               </div>
               <div>
                 <label
                   htmlFor="new-job-end-time"
-                  className="block text-[11px] font-semibold uppercase tracking-wider text-[#4d6379]"
+                  className="block text-[12px] font-medium text-[#55687a]"
                 >
                   Scheduled end
                 </label>
@@ -359,8 +359,8 @@ export function NewJobModal({
                   }}
                   aria-invalid={timeError ? true : undefined}
                   aria-describedby={timeError ? "new-job-time-error" : undefined}
-                  className={`font-mono-num mt-1 w-full rounded-[2px] border px-3 py-2 text-sm text-[#0d2138] outline-none focus:border-[#0d2138] ${
-                    timeError ? "border-[#d9480f]" : "border-[#b4c5d4]"
+                  className={`tabular-nums mt-1 w-full rounded-md border px-3 py-2 text-sm text-[#182a3d] outline-none focus:border-[#182a3d] ${
+                    timeError ? "border-[#c2410c]" : "border-[#d7dfe6]"
                   }`}
                 />
               </div>
@@ -370,7 +370,7 @@ export function NewJobModal({
               <p
                 id="new-job-time-error"
                 role="alert"
-                className="text-xs font-medium text-[#b93c0b]"
+                className="text-xs font-medium text-[#9a3412]"
               >
                 {timeError}
               </p>
@@ -385,7 +385,7 @@ export function NewJobModal({
           />
 
           <div>
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#4d6379]">
+            <label className="block text-[12px] font-medium text-[#55687a]">
               Service address
             </label>
             <input
@@ -393,12 +393,12 @@ export function NewJobModal({
               required
               value={serviceAddress}
               onChange={(e) => setServiceAddress(e.target.value)}
-              className="mt-1 w-full rounded-[2px] border border-[#b4c5d4] px-3 py-2 text-sm text-[#0d2138] outline-none focus:border-[#0d2138]"
+              className="mt-1 w-full rounded-md border border-[#d7dfe6] px-3 py-2 text-sm text-[#182a3d] outline-none focus:border-[#182a3d]"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#4d6379]">
+            <label className="block text-[12px] font-medium text-[#55687a]">
               Scope / symptoms
             </label>
             <textarea
@@ -406,12 +406,12 @@ export function NewJobModal({
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
               placeholder="What the customer reported on the call"
-              className="mt-1 w-full rounded-[2px] border border-[#b4c5d4] px-3 py-2 text-sm text-[#0d2138] outline-none focus:border-[#0d2138]"
+              className="mt-1 w-full rounded-md border border-[#d7dfe6] px-3 py-2 text-sm text-[#182a3d] outline-none focus:border-[#182a3d]"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#4d6379]">
+            <label className="block text-[12px] font-medium text-[#55687a]">
               Initial dispatch note (internal)
             </label>
             <input
@@ -419,25 +419,25 @@ export function NewJobModal({
               value={initialNote}
               onChange={(e) => setInitialNote(e.target.value)}
               placeholder="Optional note for the technician"
-              className="mt-1 w-full rounded-[2px] border border-[#b4c5d4] px-3 py-2 text-sm text-[#0d2138] outline-none focus:border-[#0d2138]"
+              className="mt-1 w-full rounded-md border border-[#d7dfe6] px-3 py-2 text-sm text-[#182a3d] outline-none focus:border-[#182a3d]"
             />
           </div>
 
           {error ? (
             <p
-              className="border border-[#d9480f] bg-[#e2eaf1] px-3 py-2 text-xs font-medium text-[#b93c0b]"
+              className="bg-[#e6ebef] px-3 py-2.5 text-xs font-medium text-[#9a3412]"
               role="alert"
             >
               {error}
             </p>
           ) : null}
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#b4c5d4] pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#d7dfe6] pt-4">
             <div className="min-w-0 flex-1">
               {submitDisabledHint ? (
                 <p
                   id="new-job-submit-hint"
-                  className="text-xs text-[#4d6379]"
+                  className="text-xs text-[#55687a]"
                 >
                   {submitDisabledHint}
                 </p>
@@ -447,7 +447,7 @@ export function NewJobModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-[2px] border border-[#b4c5d4] bg-[#f7fafc] px-4 py-2 text-sm font-medium text-[#0d2138] hover:bg-[#e2eaf1]"
+                className="rounded-md bg-[#fbfcfd] px-4 py-2 text-sm font-medium text-[#182a3d] hover:bg-[#e6ebef]"
               >
                 Cancel
               </button>
@@ -457,7 +457,7 @@ export function NewJobModal({
                 aria-describedby={
                   submitDisabledHint ? "new-job-submit-hint" : undefined
                 }
-                className="rounded-[2px] bg-[#d9480f] px-4 py-2 text-sm font-semibold text-[#ffffff] transition hover:bg-[#b93c0b] disabled:opacity-50"
+                className="rounded-md bg-[#182a3d] px-4 py-2 text-sm font-semibold text-[#ffffff] transition hover:bg-[#22394f] disabled:opacity-50"
               >
                 {submitting ? "Creating..." : "Create job"}
               </button>

@@ -19,24 +19,24 @@ export function ConflictAlert({
 
   return (
     <div
-      className="rounded-none border border-[#7f9ab0] bg-[#e2eaf1] p-3 text-xs text-[#0d2138]"
+      className="bg-[#e6ebef] p-3.5 text-xs text-[#182a3d]"
       role="alert"
     >
       <div className="flex items-start gap-2">
-        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#d9480f]" />
+        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#c2410c]" />
         <div className="flex-1">
-          <p className="font-semibold text-[#0d2138]">
+          <p className="font-semibold text-[#182a3d]">
             Schedule conflict warning: {conflicts.length} overlapping job
             {conflicts.length === 1 ? "" : "s"} for this technician
           </p>
-          <ul className="mt-1.5 divide-y divide-[#b4c5d4] border border-[#b4c5d4] bg-[#f7fafc]">
+          <ul className="mt-1.5 divide-y divide-[#d7dfe6] bg-[#fbfcfd]">
             {conflicts.map((conflict) => (
               <li key={conflict.jobId} className="px-2.5 py-1.5">
-                <span className="font-mono-num font-semibold text-[#0d2138]">
+                <span className="tabular-nums font-semibold text-[#182a3d]">
                   {conflict.jobNumber}
                 </span>{" "}
                 - {conflict.customerName} ({conflict.title})
-                <div className="font-mono-num text-[11px] font-semibold text-[#b93c0b]">
+                <div className="tabular-nums text-[11px] font-semibold text-[#9a3412]">
                   {formatTimeRange(
                     conflict.scheduledStartAt,
                     conflict.scheduledEndAt,
@@ -47,12 +47,12 @@ export function ConflictAlert({
               </li>
             ))}
           </ul>
-          <label className="mt-2.5 flex cursor-pointer items-center gap-2 font-medium text-[#0d2138]">
+          <label className="mt-2.5 flex cursor-pointer items-center gap-2 font-medium text-[#182a3d]">
             <input
               type="checkbox"
               checked={acknowledged}
               onChange={(e) => onAcknowledgeChange(e.target.checked)}
-              className="h-3.5 w-3.5 rounded-none border-[#7f9ab0] accent-[#d9480f]"
+              className="h-3.5 w-3.5 rounded-md border-[#b9c6d1] accent-[#c2410c]"
             />
             <span>Acknowledge overlap and assign anyway</span>
           </label>

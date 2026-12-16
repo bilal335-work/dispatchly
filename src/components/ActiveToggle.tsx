@@ -37,11 +37,11 @@ export function ActiveToggle({
       aria-label={ariaLabel}
       disabled={disabled}
       onClick={onToggle}
-      className="inline-flex items-center gap-2 rounded-[2px] px-1 py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d9480f] disabled:opacity-50"
+      className="inline-flex items-center gap-2 rounded-md px-1 py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c2410c] disabled:opacity-50"
     >
       <span
-        className={`min-w-[60px] text-right text-[11px] font-semibold uppercase tracking-wider ${
-          checked ? "text-[#0d2138]" : "text-[#4d6379]"
+        className={`min-w-[60px] text-right text-[11px] font-semibold ${
+          checked ? "text-[#182a3d]" : "text-[#55687a]"
         }`}
       >
         {checked ? "Active" : "Inactive"}
@@ -49,7 +49,7 @@ export function ActiveToggle({
       <span
         aria-hidden="true"
         className={`toggle-track relative inline-flex h-5 w-9 shrink-0 items-center rounded-full p-[3px] ${
-          checked ? "bg-[#081a30]" : "bg-[#b4c5d4]"
+          checked ? "bg-[#e6ebef]" : "bg-[#d7dfe6]"
         }`}
       >
         <span
@@ -61,8 +61,8 @@ export function ActiveToggle({
           <span
             className={`block h-full w-full rounded-full ${
               checked
-                ? "bg-[#edf3f8]"
-                : "border border-[#7f9ab0] bg-[#f7fafc]"
+                ? "bg-[#182a3d]"
+                : "bg-[#fbfcfd]"
             } ${animDir !== "idle" ? "toggle-knob-squash" : ""}`}
             style={{
               transformOrigin:

@@ -7,7 +7,7 @@ export function Logo({
   variant?: "tile" | "light" | "dark";
   className?: string;
 }) {
-  const strokeColor = variant === "light" ? "#0d2138" : "#edf3f8";
+  const strokeColor = variant === "light" ? "#182a3d" : "#182a3d";
 
   return (
     <svg
@@ -20,7 +20,7 @@ export function Logo({
       className={className}
     >
       {variant === "tile" ? (
-        <rect width="32" height="32" fill="#081a30" />
+        <rect width="32" height="32" fill="#e6ebef" />
       ) : null}
       <rect x="6" y="6" width="4" height="20" fill={strokeColor} />
       <path
@@ -30,7 +30,7 @@ export function Logo({
         strokeLinecap="butt"
         strokeLinejoin="miter"
       />
-      <circle cx="13.5" cy="24" r="3" fill="#d9480f" />
+      <circle cx="13.5" cy="24" r="3" fill="#c2410c" />
     </svg>
   );
 }

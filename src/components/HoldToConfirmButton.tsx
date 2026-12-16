@@ -117,13 +117,13 @@ export function HoldToConfirmButton({
       onPointerLeave={cancelHold}
       onPointerCancel={cancelHold}
       onKeyDown={handleKeyDown}
-      className={`relative overflow-hidden rounded-[2px] border bg-[#081a30] px-3.5 py-2 text-xs font-semibold text-[#edf3f8] transition select-none touch-none hover:bg-[#0d2748] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d9480f] ${
-        armed ? "border-[#d9480f]" : "border-[#081a30]"
+      className={`relative overflow-hidden rounded-md border bg-[#e6ebef] px-3.5 py-2 text-xs font-semibold text-[#182a3d] transition select-none touch-none hover:bg-[#e6ebef] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c2410c] ${
+        armed ? "border-[#c2410c]" : "border-[#e6ebef]"
       } ${className}`}
     >
       <span
         aria-hidden="true"
-        className="hold-confirm-fill pointer-events-none absolute inset-0 origin-left bg-[#d9480f]"
+        className="hold-confirm-fill pointer-events-none absolute inset-0 origin-left bg-[#c2410c]"
         style={{
           transform: holding || confirmed ? "scaleX(1)" : "scaleX(0)",
           transitionProperty: "transform",

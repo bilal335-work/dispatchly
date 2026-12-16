@@ -41,31 +41,28 @@ export function LoginForm({
   }
 
   return (
-    <div className="w-full max-w-md border border-[#b4c5d4] bg-[#f7fafc] p-6">
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#4d6379]">
-        Dispatcher Access
-      </p>
-      <h1 className="font-cond mt-1 text-[36px] font-bold uppercase leading-none tracking-wide text-[#0d2138]">
+    <div className="w-full max-w-md bg-[#fbfcfd] p-6">
+      <h1 className="mt-1 text-[28px] font-semibold leading-tight text-[#182a3d]">
         Sign in to Dispatchly
       </h1>
-      <p className="mt-1 text-[13px] text-[#4d6379]">
+      <p className="mt-1 text-[13px] text-[#55687a]">
         Open your company&apos;s dispatch board or try the seeded fictional demo shop.
       </p>
 
-      <div className="mt-5 border border-[#b4c5d4] bg-[#e2eaf1] p-4">
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-[#d9480f]">
-          Fictional Demo Company
+      <div className="mt-5 bg-[#e6ebef] p-4">
+        <p className="text-[12px] font-medium text-[#55687a]">
+          Demo company
         </p>
-        <p className="mt-1 text-[14px] font-semibold text-[#0d2138]">
+        <p className="mt-1 text-[14px] font-semibold text-[#182a3d]">
           Alder Creek Plumbing &amp; HVAC
         </p>
-        <p className="font-mono-num mt-1 text-[12px] text-[#4d6379]">
+        <p className="tabular-nums mt-1 text-[12px] text-[#55687a]">
           {demoEmail} / {demoPassword}
         </p>
         <div className="mt-3">
           <DemoLoginButton
-            label="One-click demo login"
-            className="w-full rounded-[2px] border border-[#d9480f] bg-[#d9480f] px-4 py-2 text-[13px] font-semibold text-[#ffffff] transition hover:bg-[#b93c0b] disabled:opacity-60"
+            label="Open demo board"
+            className="w-full rounded-md bg-[#182a3d] px-4 py-2 text-[13px] font-semibold text-[#ffffff] transition hover:bg-[#22394f] disabled:opacity-60"
           />
         </div>
       </div>
@@ -74,7 +71,7 @@ export function LoginForm({
         <div>
           <label
             htmlFor="email"
-            className="block text-[11px] font-semibold uppercase tracking-wider text-[#4d6379]"
+            className="block text-[12px] font-medium text-[#55687a]"
           >
             Owner email
           </label>
@@ -85,14 +82,14 @@ export function LoginForm({
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@yourcompany.com"
-            className="mt-1 w-full rounded-[2px] border border-[#b4c5d4] bg-[#f7fafc] px-3 py-2 text-[13px] text-[#0d2138] outline-none focus:border-[#0d2138]"
+            className="mt-1 w-full rounded-md border border-[#d7dfe6] bg-[#fbfcfd] px-3 py-2 text-[13px] text-[#182a3d] outline-none focus:border-[#182a3d]"
           />
         </div>
 
         <div>
           <label
             htmlFor="password"
-            className="block text-[11px] font-semibold uppercase tracking-wider text-[#4d6379]"
+            className="block text-[12px] font-medium text-[#55687a]"
           >
             Password
           </label>
@@ -102,13 +99,13 @@ export function LoginForm({
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="mt-1 w-full rounded-[2px] border border-[#b4c5d4] bg-[#f7fafc] px-3 py-2 text-[13px] text-[#0d2138] outline-none focus:border-[#0d2138]"
+            className="mt-1 w-full rounded-md border border-[#d7dfe6] bg-[#fbfcfd] px-3 py-2 text-[13px] text-[#182a3d] outline-none focus:border-[#182a3d]"
           />
         </div>
 
         {error ? (
           <p
-            className="border border-[#d9480f] bg-[#e2eaf1] px-3 py-2 text-[12px] font-medium text-[#b93c0b]"
+            className="bg-[#e6ebef] px-3 py-2.5 text-[12px] font-medium text-[#9a3412]"
             role="alert"
           >
             {error}
@@ -118,15 +115,15 @@ export function LoginForm({
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded-[2px] bg-[#081a30] px-4 py-2.5 text-[13px] font-semibold text-[#edf3f8] transition hover:bg-[#0d2748] disabled:opacity-60"
+          className="w-full rounded-md border border-[#182a3d] bg-[#fbfcfd] px-4 py-2.5 text-[13px] font-semibold text-[#182a3d] transition hover:bg-[#e6ebef] disabled:opacity-60"
         >
           {loading ? "Signing in..." : "Sign in"}
         </button>
       </form>
 
-      <p className="mt-5 border-t border-[#b4c5d4] pt-4 text-center text-[12px] text-[#4d6379]">
-        Need a new company workspace?{" "}
-        <Link href="/signup" className="font-semibold text-[#d9480f] hover:underline">
+      <p className="mt-5 border-t border-[#d7dfe6] pt-4 text-center text-[12px] text-[#55687a]">
+        New to Dispatchly?{" "}
+        <Link href="/signup" className="font-semibold text-[#182a3d] underline-offset-2 hover:underline">
           Create company account
         </Link>
       </p>

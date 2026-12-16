@@ -62,17 +62,17 @@ export function CustomerStatusClient({
   const tz = job.company.timezone;
 
   return (
-    <div className="min-h-screen bg-[#dde5ec] px-4 py-8 text-[#0d2138]">
+    <div className="min-h-screen bg-[#eef1f4] px-4 py-8 text-[#182a3d]">
       <div className="mx-auto max-w-lg space-y-3">
-        <header className="border border-[#7f9ab0] bg-[#081a30] p-4 text-[#edf3f8]">
+        <header className="px-1 py-2 text-[#182a3d]">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
               <Logo size={24} variant="dark" />
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-[#9db4ca]">
-                  Service status link
+                <p className="text-[12px] font-semibold text-[#55687a]">
+                  Your service visit
                 </p>
-                <h1 className="font-cond text-[28px] font-bold uppercase leading-none tracking-wide text-[#edf3f8]">
+                <h1 className="text-[22px] font-semibold leading-tight text-[#182a3d]">
                   {job.company.name}
                 </h1>
               </div>
@@ -84,11 +84,11 @@ export function CustomerStatusClient({
             />
           </div>
           {job.company.phone ? (
-            <p className="mt-2.5 border-t border-[#1c3858] pt-2 text-[12px] text-[#9db4ca]">
-              Dispatch desk:{" "}
+            <p className="mt-2.5 border-t border-[#d7dfe6] pt-2 text-[12px] text-[#55687a]">
+              Call us:{" "}
               <a
                 href={`tel:${job.company.phone}`}
-                className="font-mono-num font-semibold text-[#edf3f8] hover:underline"
+                className="tabular-nums font-semibold text-[#182a3d] hover:underline"
               >
                 {job.company.phone}
               </a>
@@ -96,32 +96,32 @@ export function CustomerStatusClient({
           ) : null}
         </header>
 
-        <section className="border border-[#b4c5d4] bg-[#f7fafc] p-5">
+        <section className="bg-[#fbfcfd] p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-mono-num text-[12px] font-bold text-[#4d6379]">
+            <span className="tabular-nums text-[12px] font-semibold text-[#55687a]">
               {job.jobNumber} · {job.tradeType}
             </span>
             <JobStatusBadge status={job.status} />
           </div>
 
-          <h2 className="mt-2 text-[24px] font-bold leading-snug text-[#0d2138]">{job.title}</h2>
+          <h2 className="mt-2 text-[24px] font-semibold leading-snug text-[#182a3d]">{job.title}</h2>
 
-          <p className="mt-2 flex items-start gap-2 text-[13px] text-[#4d6379]">
+          <p className="mt-2 flex items-start gap-2 text-[13px] text-[#55687a]">
             <MapPin className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{job.serviceAddress}</span>
           </p>
 
-          <div className="mt-4 border border-[#b4c5d4] bg-[#e2eaf1] p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#4d6379]">
+          <div className="mt-5 border-t border-[#d7dfe6] pt-4">
+            <p className="text-[12px] font-medium text-[#55687a]">
               Arrival window
             </p>
-            <p className="font-mono-num mt-1 flex items-center gap-2 text-[28px] font-semibold leading-none text-[#0d2138]">
-              <Clock className="h-5 w-5 shrink-0 text-[#175f9e]" aria-hidden="true" />
+            <p className="tabular-nums mt-1 flex items-center gap-2 text-[22px] font-semibold leading-tight text-[#182a3d]">
+              <Clock className="h-5 w-5 shrink-0 text-[#55687a]" aria-hidden="true" />
               {job.etaWindowStart && job.etaWindowEnd
                 ? formatTimeRange(job.etaWindowStart, job.etaWindowEnd, tz)
                 : formatTimeRange(job.scheduledStartAt, job.scheduledEndAt, tz)}
             </p>
-            <p className="font-mono-num mt-1 text-[11px] text-[#4d6379]">
+            <p className="tabular-nums mt-1 text-[11px] text-[#55687a]">
               Scheduled window:{" "}
               {formatTimeRange(job.scheduledStartAt, job.scheduledEndAt, tz)} (
               {tz})
@@ -129,11 +129,11 @@ export function CustomerStatusClient({
           </div>
 
           {job.status === "NEEDS_FOLLOW_UP" ? (
-            <div className="mt-4 border border-[#d9480f] bg-[#e2eaf1] p-3.5 text-[13px] text-[#0d2138]">
-              <p className="font-semibold text-[#b93c0b]">
+            <div className="mt-5 border-t border-[#d7dfe6] pt-4 text-[13px] text-[#182a3d]">
+              <p className="font-semibold text-[#9a3412]">
                 Follow-up visit required
               </p>
-              <p className="mt-1 text-[12px] text-[#4d6379]">
+              <p className="mt-1 text-[12px] text-[#55687a]">
                 Our technician noted that a follow-up visit or part order is needed.
                 Call {job.company.phone || "the dispatch desk"} if you need to
                 reschedule immediately.
@@ -141,35 +141,35 @@ export function CustomerStatusClient({
             </div>
           ) : (
             <ol
-              className="mt-5 grid grid-cols-4 divide-x divide-[#b4c5d4] border border-[#b4c5d4]"
+              className="mt-6 grid grid-cols-4 border-t border-[#d7dfe6] pt-3"
               aria-label="Job progress"
             >
               {PROGRESS_STEPS.map((step, idx) => {
                 const done = stepIndex > idx;
                 const current = stepIndex === idx;
                 const cellCls = current
-                  ? "bg-[#081a30] text-[#edf3f8]"
+                  ? "font-semibold text-[#182a3d]"
                   : done
-                    ? "bg-[#f7fafc] text-[#14704a]"
-                    : "bg-[#e2eaf1] text-[#4d6379]";
+                    ? "text-[#2f7a52]"
+                    : "text-[#71859a]";
                 return (
                   <li
                     key={step.key}
                     aria-current={current ? "step" : undefined}
-                    className={`px-2 py-2.5 text-center ${cellCls}`}
+                    className={`px-1 py-1 text-center ${cellCls}`}
                   >
                     {current ? (
-                      <span className="font-mono-num mx-auto inline-flex h-4 w-4 items-center justify-center text-[11px] font-bold leading-none">
+                      <span className="tabular-nums mx-auto inline-flex h-4 w-4 items-center justify-center text-[11px] font-semibold leading-none">
                         {idx + 1}
                       </span>
                     ) : done ? (
                       <CheckCircle2 className="mx-auto h-4 w-4" aria-hidden="true" />
                     ) : (
-                      <span className="font-mono-num mx-auto inline-flex h-4 w-4 items-center justify-center text-[11px] font-semibold leading-none text-[#4d6379]/75">
+                      <span className="tabular-nums mx-auto inline-flex h-4 w-4 items-center justify-center text-[11px] font-semibold leading-none text-[#55687a]/75">
                         {idx + 1}
                       </span>
                     )}
-                    <p className="mt-1 text-[10px] font-semibold uppercase tracking-wider">
+                    <p className="mt-1 text-[12px] font-semibold ">
                       {step.label}
                     </p>
                   </li>
@@ -178,66 +178,66 @@ export function CustomerStatusClient({
             </ol>
           )}
 
-          <dl className="mt-5 grid grid-cols-3 divide-x divide-[#b4c5d4] border border-[#b4c5d4] text-[12px]">
-            <div className="px-3 py-2">
-              <dt className="text-[10px] uppercase tracking-wider text-[#4d6379]">
+          <dl className="mt-6 grid grid-cols-3 border-t border-[#d7dfe6] pt-3 text-[12px]">
+            <div className="px-1 py-1">
+              <dt className="text-[12px] text-[#55687a]">
                 En route
               </dt>
-              <dd className="font-mono-num mt-0.5 font-semibold text-[#0d2138]">
+              <dd className="tabular-nums mt-0.5 font-semibold text-[#182a3d]">
                 {job.enRouteAt ? formatTime(job.enRouteAt, tz) : "Pending"}
               </dd>
             </div>
-            <div className="px-3 py-2">
-              <dt className="text-[10px] uppercase tracking-wider text-[#4d6379]">
+            <div className="px-1 py-1">
+              <dt className="text-[12px] text-[#55687a]">
                 Arrived
               </dt>
-              <dd className="font-mono-num mt-0.5 font-semibold text-[#0d2138]">
+              <dd className="tabular-nums mt-0.5 font-semibold text-[#182a3d]">
                 {job.arrivedAt ? formatTime(job.arrivedAt, tz) : "Pending"}
               </dd>
             </div>
-            <div className="px-3 py-2">
-              <dt className="text-[10px] uppercase tracking-wider text-[#4d6379]">
+            <div className="px-1 py-1">
+              <dt className="text-[12px] text-[#55687a]">
                 Completed
               </dt>
-              <dd className="font-mono-num mt-0.5 font-semibold text-[#0d2138]">
+              <dd className="tabular-nums mt-0.5 font-semibold text-[#182a3d]">
                 {job.completedAt ? formatTime(job.completedAt, tz) : "Pending"}
               </dd>
             </div>
           </dl>
         </section>
 
-        <section className="border border-[#b4c5d4] bg-[#f7fafc] p-5">
-          <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#4d6379]">
+        <section className="bg-[#fbfcfd] p-5">
+          <h3 className="text-[12px] font-medium text-[#55687a]">
             Assigned technician
           </h3>
           {job.technician ? (
             <div className="mt-2.5 flex items-center justify-between gap-3">
               <div>
-                <p className="text-[15px] font-bold text-[#0d2138]">
+                <p className="text-[15px] font-semibold text-[#182a3d]">
                   {job.technician.name}
                 </p>
-                <p className="flex items-center gap-1.5 text-[12px] text-[#4d6379]">
+                <p className="flex items-center gap-1.5 text-[12px] text-[#55687a]">
                   <Wrench className="h-3.5 w-3.5" />
                   <span>{job.technician.specialty}</span>
                 </p>
               </div>
               {job.technician.vanNumber ? (
-                <span className="font-mono-num inline-flex items-center gap-1.5 border border-[#081a30] bg-[#081a30] px-3 py-2 text-[13px] font-bold text-[#edf3f8]">
+                <span className="tabular-nums inline-flex items-center gap-1.5 text-[13px] font-medium text-[#55687a]">
                   <Truck className="h-3.5 w-3.5" />
                   {job.technician.vanNumber}
                 </span>
               ) : null}
             </div>
           ) : (
-            <p className="mt-2 text-[13px] text-[#4d6379]">
-              Our dispatcher is assigning the nearest technician for your window.
+            <p className="mt-2 text-[13px] text-[#55687a]">
+              A technician has not been assigned yet. We will update this page when one is.
             </p>
           )}
 
           {job.company.phone ? (
             <a
               href={`tel:${job.company.phone}`}
-              className="mt-4 inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#d9480f] hover:underline"
+              className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-medium text-[#182a3d] underline-offset-2 hover:underline"
             >
               <Phone className="h-3.5 w-3.5" />
               Need to change access info? Call {job.company.phone}
@@ -245,9 +245,8 @@ export function CustomerStatusClient({
           ) : null}
         </section>
 
-        <p className="text-center text-[11px] font-medium text-[#4d6379]">
-          Scoped status link. Only shows service window, live progress, and
-          assigned van.
+        <p className="text-center text-[11px] font-medium text-[#55687a]">
+          This link only shows your service window, progress and assigned van.
         </p>
       </div>
     </div>

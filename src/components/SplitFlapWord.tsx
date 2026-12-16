@@ -4,20 +4,14 @@ import { useEffect, useRef, useState } from "react";
 
 const WORDS = ["assigned", "en route", "on site", "done"] as const;
 const FINAL_INDEX = WORDS.length - 1;
-const MAX_LENGTH = 8;
 const HOLD_MS = 2400;
 const SETTLE_HOLD_MS = 7000;
-const STAGGER_MS = 35;
 
 type FlapState = {
   wordIndex: number;
   prevWordIndex: number;
   cycle: number;
 };
-
-function padWord(word: string): string {
-  return word.toUpperCase().padEnd(MAX_LENGTH, " ");
-}
 
 export function SplitFlapWord() {
   const rootRef = useRef<HTMLSpanElement | null>(null);
@@ -102,38 +96,25 @@ export function SplitFlapWord() {
     return () => window.clearTimeout(timer);
   }, [state.wordIndex, state.cycle, reducedMotion, inView, docVisible]);
 
-  const currentChars = padWord(WORDS[state.wordIndex]).split("");
-  const prevChars = padWord(WORDS[state.prevWordIndex]).split("");
+  const word = WORDS[state.wordIndex];
   const isSettledFinal = state.wordIndex === FINAL_INDEX;
+  const shouldFlip = !reducedMotion && state.cycle > 0;
 
   return (
     <span
       ref={rootRef}
       aria-hidden="true"
-      className="inline-flex items-center gap-[0.08em] align-middle"
+      className="inline-block align-baseline"
     >
-      {currentChars.map((char, idx) => {
-        const shouldFlip =
-          !reducedMotion && state.cycle > 0 && char !== prevChars[idx];
-        const isLetter = char !== " ";
-        const finalAccent = isSettledFinal && isLetter;
-
-        return (
-          <span
-            key={`${idx}-${char}`}
-            style={
-              shouldFlip ? { animationDelay: `${idx * STAGGER_MS}ms` } : undefined
-            }
-            className={`split-flap-tile relative inline-flex h-[1.18em] w-[0.8em] items-center justify-center rounded-[2px] border bg-[#0d2748] text-[0.72em] font-bold uppercase leading-none text-[#edf3f8] select-none ${
-              finalAccent
-                ? "split-flap-tile-final border-[#d9480f]"
-                : "border-[#1c3858]"
-            } ${shouldFlip ? "split-flap-flip" : ""}`}
-          >
-            {isLetter ? char : "\u00A0"}
-          </span>
-        );
-      })}
+      <span
+        key={`${state.cycle}-${word}`}
+        className={`inline-block ${shouldFlip ? "split-flap-flip" : ""}`}
+      >
+        {word}
+        {isSettledFinal ? (
+          <span className="text-[#c2410c]">.</span>
+        ) : null}
+      </span>
     </span>
   );
 }
