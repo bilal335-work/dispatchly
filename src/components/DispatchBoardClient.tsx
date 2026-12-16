@@ -38,7 +38,6 @@ import {
   LiveIndicator,
   PriorityBadge,
   STATUS_BAR_BG,
-  STATUS_TICK_COLORS,
 } from "@/components/StatusBadge";
 import { useDispatchRealtime } from "@/components/useDispatchRealtime";
 import { NewJobModal } from "@/components/NewJobModal";
@@ -484,12 +483,12 @@ export function DispatchBoardClient({
     );
     const hasConflict = conflictJobIds.has(job.id);
     const quick = getQuickNextAction(job.status);
-    const tickCls = STATUS_TICK_COLORS[job.status] ?? "border-l-[#5a6572]";
+    const tickCls = STATUS_BAR_BG[job.status] ?? "bg-[#4d6379]";
 
     return (
       <article
         key={job.id}
-        className={`border-l-[3px] ${tickCls} bg-[#ffffff] px-2.5 py-2 transition hover:bg-[#eef0f3]`}
+        className="bg-[#f7fafc] px-3 py-2.5 transition-colors hover:bg-[#e2eaf1]"
       >
         <div className="flex items-center justify-between gap-1.5">
           <button
@@ -497,10 +496,11 @@ export function DispatchBoardClient({
             onClick={() => setSelectedJobId(job.id)}
             className="flex min-w-0 flex-wrap items-center gap-1.5 text-left focus:outline-none"
           >
-            <span className="font-mono-num text-[11px] font-semibold text-[#1a222c]">
+            <span className={`h-2.5 w-2.5 shrink-0 ${tickCls}`} aria-hidden="true" />
+            <span className="font-mono-num text-[12px] font-bold text-[#0d2138]">
               {job.jobNumber}
             </span>
-            <span className="font-mono-num text-[11px] text-[#5a6572]">
+            <span className="font-mono-num text-[12px] font-semibold text-[#0d2138]">
               {formatTimeRange(
                 job.scheduledStartAt,
                 job.scheduledEndAt,
@@ -509,13 +509,13 @@ export function DispatchBoardClient({
             </span>
             <PriorityBadge priority={job.priority} />
             {overdue ? (
-              <span className="font-mono-num border border-[#d94f16] px-1 py-0.5 text-[10px] font-semibold uppercase leading-none text-[#b53f0f]">
+              <span className="border border-[#d9480f] px-1 py-0.5 text-[10px] font-bold uppercase leading-none text-[#b93c0b]">
                 Overdue
               </span>
             ) : null}
             {hasConflict ? (
-              <span className="font-mono-num inline-flex items-center gap-0.5 border border-[#d94f16] bg-[#eef0f3] px-1 py-0.5 text-[10px] font-semibold uppercase leading-none text-[#b53f0f]">
-                <AlertTriangle className="h-2.5 w-2.5 text-[#d94f16]" />
+              <span className="inline-flex items-center gap-0.5 border border-[#d9480f] bg-[#e2eaf1] px-1 py-0.5 text-[10px] font-bold uppercase leading-none text-[#b93c0b]">
+                <AlertTriangle className="h-2.5 w-2.5 text-[#d9480f]" />
                 Overlap
               </span>
             ) : null}
@@ -528,27 +528,27 @@ export function DispatchBoardClient({
           onClick={() => setSelectedJobId(job.id)}
           className="mt-1 block w-full text-left"
         >
-          <h3 className="truncate text-[13px] font-semibold leading-snug text-[#1a222c]">
+          <h3 className="truncate text-[14px] font-bold leading-snug text-[#0d2138]">
             {job.title}
           </h3>
         </button>
 
-        <div className="mt-1 flex items-center justify-between gap-2 text-[12px] text-[#5a6572]">
+        <div className="mt-1 flex items-center justify-between gap-2 text-[12px] text-[#4d6379]">
           <button
             type="button"
             onClick={() => setSelectedJobId(job.id)}
             title={`${job.customer.name} - ${job.serviceAddress}`}
-            className="min-w-0 flex-1 truncate text-left hover:text-[#1a222c]"
+            className="min-w-0 flex-1 truncate text-left hover:text-[#0d2138]"
           >
-            <span className="font-medium text-[#1a222c]">{job.customer.name}</span>
-            <span className="text-[#aeb6c0]"> · </span>
+            <span className="font-medium text-[#0d2138]">{job.customer.name}</span>
+            <span className="text-[#7f9ab0]"> · </span>
             <span>{formatSuburbAddress(job.serviceAddress)}</span>
           </button>
 
           <div className="flex shrink-0 items-center gap-1.5">
             {job.notes.length > 0 ? (
               <span
-                className="font-mono-num inline-flex items-center gap-0.5 text-[11px] text-[#5a6572]"
+                className="font-mono-num inline-flex items-center gap-0.5 text-[11px] text-[#4d6379]"
                 title={`${job.notes.length} note(s)`}
               >
                 <MessageSquare className="h-3 w-3" />
@@ -561,11 +561,11 @@ export function DispatchBoardClient({
                 busy={transitioningId === job.id}
                 disabled={transitioningId === job.id}
                 onClick={() => handleQuickTransition(job, quick.toStatus)}
-                fillClassName="bg-[#161d25]"
-                className={`rounded-[2px] border border-[#1a222c] px-1.5 py-0.5 text-[11px] font-semibold transition ${
+                fillClassName="bg-[#081a30]"
+                className={`rounded-[2px] border border-[#0d2138] px-1.5 py-0.5 text-[11px] font-semibold transition ${
                   transitioningId === job.id
-                    ? "bg-[#5a6572] text-[#eef1f4]"
-                    : "bg-[#ffffff] text-[#1a222c] hover:bg-[#161d25] hover:text-[#eef1f4] disabled:opacity-50"
+                    ? "bg-[#4d6379] text-[#edf3f8]"
+                    : "bg-[#f7fafc] text-[#0d2138] hover:bg-[#081a30] hover:text-[#edf3f8] disabled:opacity-50"
                 }`}
               >
                 {quick.label}
@@ -574,7 +574,7 @@ export function DispatchBoardClient({
               <button
                 type="button"
                 onClick={() => setSelectedJobId(job.id)}
-                className="rounded-[2px] border border-[#c6ccd3] px-1.5 py-0.5 text-[11px] font-medium text-[#5a6572] hover:bg-[#ffffff] hover:text-[#1a222c]"
+                className="rounded-[2px] border border-[#b4c5d4] px-1.5 py-0.5 text-[11px] font-medium text-[#4d6379] hover:bg-[#f7fafc] hover:text-[#0d2138]"
               >
                 Inspect
               </button>
@@ -618,9 +618,9 @@ export function DispatchBoardClient({
   return (
     <div className="space-y-3 text-[13px]">
       {company.isDemo ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 border border-[#c6ccd3] border-l-4 border-l-[#d94f16] bg-[#ffffff] px-3.5 py-2 text-[12px] text-[#1a222c]">
+        <div className="flex flex-wrap items-center justify-between gap-2 border border-[#7f9ab0] bg-[#f7fafc] px-3.5 py-2 text-[12px] text-[#0d2138]">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono-num bg-[#161d25] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#eef1f4]">
+            <span className="bg-[#081a30] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#edf3f8]">
               Fictional Demo
             </span>
             <span>
@@ -630,7 +630,7 @@ export function DispatchBoardClient({
           </div>
           <Link
             href="/tech"
-            className="inline-flex items-center gap-1 font-semibold text-[#1a222c] underline underline-offset-2 hover:text-[#d94f16]"
+            className="inline-flex items-center gap-1 font-semibold text-[#0d2138] underline underline-offset-2 hover:text-[#d9480f]"
           >
             <Smartphone className="h-3.5 w-3.5" />
             Open technician mobile view
@@ -638,50 +638,50 @@ export function DispatchBoardClient({
         </div>
       ) : null}
 
-      <section className="border border-[#c6ccd3] bg-[#ffffff]">
-        <div className="grid divide-y divide-[#c6ccd3] lg:grid-cols-12 lg:divide-x lg:divide-y-0">
-          <div className="flex items-end justify-between gap-4 bg-[#161d25] p-4 text-[#eef1f4] lg:col-span-4">
+      <section className="border border-[#b4c5d4] bg-[#f7fafc]">
+        <div className="grid divide-y divide-[#b4c5d4] lg:grid-cols-12 lg:divide-x lg:divide-y-0">
+          <div className="flex items-end justify-between gap-4 bg-[#081a30] p-4 text-[#edf3f8] lg:col-span-5">
             <div>
-              <p className="font-mono-num text-[11px] uppercase tracking-wider text-[#93a1af]">
-                Dispatch Board · {company.timezone}
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#9db4ca]">
+                Dispatch board · {company.timezone}
               </p>
-              <h1 className="mt-1 text-[16px] font-bold leading-tight text-[#eef1f4]">
+              <h1 className="font-cond mt-1 text-[27px] lg:whitespace-nowrap lg:text-[28px] font-bold uppercase leading-none tracking-wide text-[#edf3f8]">
                 {formatDateHeading(dateStr, company.timezone)}
               </h1>
-              <p className="font-mono-num mt-2 text-[11px] text-[#93a1af]">
+              <p className="mt-2 text-[12px] font-medium text-[#9db4ca]">
                 {statusCounts.active} open · {statusCounts.counts.COMPLETED} completed (
                 {completionRate}%)
               </p>
             </div>
             <div className="text-right">
-              <span className="font-mono-num block text-5xl font-light leading-none tracking-tight text-[#eef1f4]">
+              <span className="font-mono-num block text-5xl font-semibold leading-none tracking-tight text-[#edf3f8]">
                 {jobs.length}
               </span>
-              <span className="font-mono-num mt-1 block text-[10px] uppercase tracking-wider text-[#93a1af]">
+              <span className="mt-1 block text-[10px] font-bold uppercase tracking-[0.14em] text-[#9db4ca]">
                 Jobs today
               </span>
             </div>
           </div>
 
-          <div className="grid grid-cols-3 divide-x divide-[#c6ccd3] bg-[#ffffff] sm:grid-cols-5 lg:col-span-5">
+          <div className="grid grid-cols-3 divide-x divide-[#b4c5d4] bg-[#f7fafc] sm:grid-cols-5 lg:col-span-4">
             {JOB_STATUSES.map((status) => {
               const countColor =
                 status === "EN_ROUTE"
-                  ? "text-[#2563a8]"
+                  ? "text-[#175f9e]"
                   : status === "ON_SITE"
-                    ? "text-[#1e7a4f]"
+                    ? "text-[#14704a]"
                     : status === "NEEDS_FOLLOW_UP" && statusCounts.counts[status] > 0
-                      ? "text-[#d94f16]"
+                      ? "text-[#d9480f]"
                       : status === "COMPLETED"
-                        ? "text-[#5a6572]"
-                        : "text-[#1a222c]";
+                        ? "text-[#4d6379]"
+                        : "text-[#0d2138]";
               return (
-                <div key={status} className="flex flex-col justify-between p-3">
-                  <span className="font-mono-num text-[10px] font-semibold uppercase tracking-wider text-[#5a6572]">
+                <div key={status} className="flex flex-col justify-center gap-2 p-3">
+                  <span className="text-[10px] font-bold uppercase leading-tight tracking-[0.04em] text-[#4d6379]">
                     {STATUS_LABELS[status]}
                   </span>
                   <span
-                    className={`font-mono-num mt-2 text-2xl font-light leading-none ${countColor}`}
+                    className={`font-mono-num mt-2 text-[32px] font-semibold leading-none ${countColor}`}
                   >
                     {statusCounts.counts[status]}
                   </span>
@@ -690,7 +690,7 @@ export function DispatchBoardClient({
             })}
           </div>
 
-          <div className="flex flex-col justify-between gap-2.5 bg-[#eef0f3] p-3 lg:col-span-3">
+          <div className="flex flex-col justify-between gap-2.5 bg-[#e2eaf1] p-3 lg:col-span-3">
             <div className="flex items-center justify-between gap-2">
               <LiveIndicator
                 state={connectionState}
@@ -699,18 +699,18 @@ export function DispatchBoardClient({
               <button
                 type="button"
                 onClick={() => setNewJobOpen(true)}
-                className="inline-flex items-center gap-1 rounded-[2px] bg-[#d94f16] px-3 py-1.5 text-[12px] font-semibold text-[#ffffff] transition hover:bg-[#b53f0f]"
+                className="inline-flex items-center gap-1 rounded-[2px] bg-[#d9480f] px-3 py-1.5 text-[12px] font-semibold text-[#ffffff] transition hover:bg-[#b93c0b]"
               >
                 <Plus className="h-3.5 w-3.5" />
                 New job
               </button>
             </div>
 
-            <div className="flex items-center border border-[#c6ccd3] bg-[#ffffff]">
+            <div className="flex items-center border border-[#b4c5d4] bg-[#f7fafc]">
               <button
                 type="button"
                 onClick={() => shiftDate(-1)}
-                className="px-2 py-1.5 text-[#5a6572] hover:bg-[#eef0f3] hover:text-[#1a222c]"
+                className="px-2 py-1.5 text-[#4d6379] hover:bg-[#e2eaf1] hover:text-[#0d2138]"
                 aria-label="Previous day"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
@@ -718,7 +718,7 @@ export function DispatchBoardClient({
               <button
                 type="button"
                 onClick={() => setDateStr(getTodayDateStr(company.timezone))}
-                className="border-x border-[#c6ccd3] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#1a222c] hover:bg-[#eef0f3]"
+                className="border-x border-[#b4c5d4] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#0d2138] hover:bg-[#e2eaf1]"
               >
                 Today
               </button>
@@ -727,12 +727,12 @@ export function DispatchBoardClient({
                 value={dateStr}
                 onChange={(e) => setDateStr(e.target.value)}
                 aria-label="Select dispatch date"
-                className="font-mono-num min-w-0 flex-1 bg-transparent px-2 py-1 text-[12px] text-[#1a222c] outline-none"
+                className="font-mono-num min-w-0 flex-1 bg-transparent px-2 py-1 text-[12px] text-[#0d2138] outline-none"
               />
               <button
                 type="button"
                 onClick={() => shiftDate(1)}
-                className="border-l border-[#c6ccd3] px-2 py-1.5 text-[#5a6572] hover:bg-[#eef0f3] hover:text-[#1a222c]"
+                className="border-l border-[#b4c5d4] px-2 py-1.5 text-[#4d6379] hover:bg-[#e2eaf1] hover:text-[#0d2138]"
                 aria-label="Next day"
               >
                 <ChevronRight className="h-3.5 w-3.5" />
@@ -741,7 +741,7 @@ export function DispatchBoardClient({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#c6ccd3] bg-[#eef0f3] px-3 py-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#b4c5d4] bg-[#e2eaf1] px-3 py-2">
           <div className="flex flex-wrap items-center gap-1">
             <StatusFilterTabs
               options={statusFilterOptions}
@@ -751,7 +751,7 @@ export function DispatchBoardClient({
             {statusCounts.overdue > 0 ? (
               <Link
                 href="/reports"
-                className="font-mono-num ml-1 inline-flex items-center gap-1 border border-[#d94f16] bg-[#d94f16] px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#ffffff] hover:bg-[#b53f0f]"
+                className="ml-1 inline-flex items-center gap-1 border border-[#d9480f] bg-[#d9480f] px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-white hover:bg-[#b93c0b]"
               >
                 {statusCounts.overdue} overdue
               </Link>
@@ -759,14 +759,14 @@ export function DispatchBoardClient({
           </div>
 
           <div className="relative w-full sm:w-64">
-            <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-[#5a6572]" />
+            <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-[#4d6379]" />
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Filter job #, customer, address..."
               aria-label="Filter jobs by job number, customer or address"
-              className="w-full rounded-[2px] border border-[#c6ccd3] bg-[#ffffff] py-1 pl-8 pr-2.5 text-[12px] text-[#1a222c] outline-none focus:border-[#1a222c]"
+              className="w-full rounded-[2px] border border-[#b4c5d4] bg-[#f7fafc] py-1 pl-8 pr-2.5 text-[12px] text-[#0d2138] outline-none focus:border-[#0d2138]"
             />
           </div>
         </div>
@@ -774,7 +774,7 @@ export function DispatchBoardClient({
 
       {actionError ? (
         <div
-          className="border border-[#d94f16] border-l-4 bg-[#ffffff] px-3.5 py-2 text-[12px] font-semibold text-[#b53f0f]"
+          className="border border-[#d9480f] bg-[#f7fafc] px-3.5 py-2 text-[12px] font-semibold text-[#b93c0b]"
           role="alert"
         >
           {actionError}
@@ -782,38 +782,39 @@ export function DispatchBoardClient({
       ) : null}
 
       {attentionJobs.length > 0 ? (
-        <section className="border border-[#aeb6c0] bg-[#ffffff]">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#2a3441] border-l-4 border-l-[#d94f16] bg-[#161d25] px-3.5 py-2 text-[#eef1f4]">
+        <section className="border border-[#7f9ab0] bg-[#f7fafc]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1c3858] bg-[#081a30] px-3.5 py-2.5 text-[#edf3f8]">
             <div className="flex items-center gap-2.5">
-              <span className="font-mono-num text-[11px] font-bold uppercase tracking-wider text-[#d94f16]">
-                Dispatch Attention
+              <span className="h-2.5 w-2.5 shrink-0 bg-[#d9480f]" aria-hidden="true" />
+              <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#edf3f8]">
+                Needs attention
               </span>
-              <span className="font-mono-num text-[12px] text-[#eef1f4]">
+              <span className="text-[12px] font-medium text-[#9db4ca]">
                 {overdueJobs.length} overdue · {unassignedJobs.length} unassigned
               </span>
             </div>
-            <span className="font-mono-num text-[11px] text-[#93a1af]">
-              Select row to assign or update status
+            <span className="text-[11px] font-medium text-[#9db4ca]">
+              Select a row to assign or update status
             </span>
           </div>
 
-          <div className="divide-y divide-[#c6ccd3]">
-            {attentionJobs.map(({ job, overdue, unassigned }) => {
+          <div className="divide-y divide-[#b4c5d4]">
+            {attentionJobs.map(({ job, overdue, unassigned }, attentionIndex) => {
               const quick = getQuickNextAction(job.status);
               return (
                 <div
                   key={job.id}
-                  className="flex min-h-[38px] flex-wrap items-center justify-between gap-x-4 gap-y-1.5 border-l-[3px] border-l-[#d94f16] bg-[#ffffff] px-3 py-1.5 transition hover:bg-[#eef0f3]"
+                  className={`flex min-h-[42px] flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-3 py-2 transition-colors hover:bg-[#e2eaf1] ${attentionIndex % 2 === 1 ? "bg-[#e9eff4]" : "bg-[#f7fafc]"}`}
                 >
                   <button
                     type="button"
                     onClick={() => setSelectedJobId(job.id)}
-                    className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1 text-left"
+                    className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1 text-left lg:flex-nowrap"
                   >
-                    <span className="font-mono-num text-[12px] font-bold text-[#1a222c]">
+                    <span className="font-mono-num shrink-0 whitespace-nowrap text-[12px] font-bold text-[#0d2138]">
                       {job.jobNumber}
                     </span>
-                    <span className="font-mono-num text-[11px] text-[#5a6572]">
+                    <span className="font-mono-num shrink-0 whitespace-nowrap text-[11px] text-[#4d6379]">
                       {formatTimeRange(
                         job.scheduledStartAt,
                         job.scheduledEndAt,
@@ -821,26 +822,26 @@ export function DispatchBoardClient({
                       )}
                     </span>
                     {unassigned ? (
-                      <span className="font-mono-num bg-[#161d25] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#eef1f4]">
+                      <span className="bg-[#081a30] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#edf3f8]">
                         Unassigned
                       </span>
                     ) : null}
                     {overdue ? (
-                      <span className="font-mono-num bg-[#d94f16] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#ffffff]">
+                      <span className="bg-[#d9480f] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
                         Overdue
                       </span>
                     ) : null}
                     <PriorityBadge priority={job.priority} />
-                    <span className="truncate text-[13px] font-semibold text-[#1a222c]">
+                    <span className="min-w-0 max-w-[340px] truncate text-[13px] font-semibold text-[#0d2138]">
                       {job.title}
                     </span>
-                    <span className="truncate text-[12px] text-[#5a6572]">
+                    <span className="min-w-0 max-w-[320px] truncate text-[12px] text-[#4d6379]">
                       {job.customer.name} · {formatSuburbAddress(job.serviceAddress)}
                     </span>
                   </button>
 
                   <div className="flex shrink-0 items-center gap-2">
-                    <span className="font-mono-num text-[11px] text-[#5a6572]">
+                    <span className="text-[12px] font-medium text-[#4d6379]">
                       {job.technician ? job.technician.name : "No tech"}
                     </span>
                     <JobStatusBadge status={job.status} />
@@ -850,11 +851,11 @@ export function DispatchBoardClient({
                         busy={transitioningId === job.id}
                         disabled={transitioningId === job.id}
                         onClick={() => handleQuickTransition(job, quick.toStatus)}
-                        fillClassName="bg-[#161d25]"
-                        className={`rounded-[2px] border border-[#1a222c] px-2 py-0.5 text-[11px] font-semibold transition ${
+                        fillClassName="bg-[#081a30]"
+                        className={`rounded-[2px] border border-[#0d2138] px-2 py-0.5 text-[11px] font-semibold transition ${
                           transitioningId === job.id
-                            ? "bg-[#5a6572] text-[#eef1f4]"
-                            : "bg-[#ffffff] text-[#1a222c] hover:bg-[#161d25] hover:text-[#eef1f4] disabled:opacity-50"
+                            ? "bg-[#4d6379] text-[#edf3f8]"
+                            : "bg-[#f7fafc] text-[#0d2138] hover:bg-[#081a30] hover:text-[#edf3f8] disabled:opacity-50"
                         }`}
                       >
                         {quick.label}
@@ -863,7 +864,7 @@ export function DispatchBoardClient({
                       <button
                         type="button"
                         onClick={() => setSelectedJobId(job.id)}
-                        className="rounded-[2px] border border-[#c6ccd3] bg-[#ffffff] px-2 py-0.5 text-[11px] font-semibold text-[#1a222c] hover:bg-[#161d25] hover:text-[#eef1f4]"
+                        className="rounded-[2px] border border-[#b4c5d4] bg-[#f7fafc] px-2 py-0.5 text-[11px] font-semibold text-[#0d2138] hover:bg-[#081a30] hover:text-[#edf3f8]"
                       >
                         Assign
                       </button>
@@ -877,7 +878,7 @@ export function DispatchBoardClient({
       ) : null}
 
       {activeTechnicians.length > 0 && filteredJobs.length === 0 ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 border border-[#c6ccd3] bg-[#eef0f3] px-3.5 py-2.5 text-[12px] text-[#5a6572]">
+        <div className="flex flex-wrap items-center justify-between gap-2 border border-[#b4c5d4] bg-[#e2eaf1] px-3.5 py-2.5 text-[12px] text-[#4d6379]">
           <span>
             {jobs.length === 0
               ? `No jobs scheduled for ${dateStr}.`
@@ -890,7 +891,7 @@ export function DispatchBoardClient({
                 setStatusFilter("ALL");
                 setSearch("");
               }}
-              className="rounded-[2px] border border-[#c6ccd3] bg-[#ffffff] px-2.5 py-1 text-[11px] font-semibold text-[#1a222c] hover:bg-[#161d25] hover:text-[#eef1f4]"
+              className="rounded-[2px] border border-[#b4c5d4] bg-[#f7fafc] px-2.5 py-1 text-[11px] font-semibold text-[#0d2138] hover:bg-[#081a30] hover:text-[#edf3f8]"
             >
               Reset filters
             </button>
@@ -898,7 +899,7 @@ export function DispatchBoardClient({
             <button
               type="button"
               onClick={() => setNewJobOpen(true)}
-              className="rounded-[2px] border border-[#1a222c] bg-[#ffffff] px-2.5 py-1 text-[11px] font-semibold text-[#1a222c] hover:bg-[#161d25] hover:text-[#eef1f4]"
+              className="rounded-[2px] border border-[#0d2138] bg-[#f7fafc] px-2.5 py-1 text-[11px] font-semibold text-[#0d2138] hover:bg-[#081a30] hover:text-[#edf3f8]"
             >
               Schedule first job
             </button>
@@ -907,26 +908,26 @@ export function DispatchBoardClient({
       ) : null}
 
       {activeTechnicians.length === 0 ? (
-        <div className="border border-[#c6ccd3] bg-[#ffffff] p-8 text-left">
-          <p className="font-mono-num text-[11px] font-semibold uppercase tracking-wider text-[#5a6572]">
-            No Active Lanes
+        <div className="border border-[#b4c5d4] bg-[#f7fafc] p-8 text-left">
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#4d6379]">
+            No active lanes
           </p>
-          <p className="mt-1 text-[14px] font-bold text-[#1a222c]">
+          <p className="mt-1 text-[14px] font-bold text-[#0d2138]">
             No active technicians configured for this board.
           </p>
-          <p className="mt-1 text-[13px] text-[#5a6572]">
+          <p className="mt-1 text-[13px] text-[#4d6379]">
             Add at least one active technician on the Team page to open technician lanes.
           </p>
           <Link
             href="/team"
-            className="mt-3 inline-block rounded-[2px] bg-[#161d25] px-4 py-2 text-[12px] font-semibold text-[#eef1f4] hover:bg-[#232d39]"
+            className="mt-3 inline-block rounded-[2px] bg-[#081a30] px-4 py-2 text-[12px] font-semibold text-[#edf3f8] hover:bg-[#0d2748]"
           >
             Go to Team setup
           </Link>
         </div>
       ) : (
         <>
-          <section className="hidden border border-[#c6ccd3] bg-[#ffffff] md:block">
+          <section className="hidden border border-[#b4c5d4] bg-[#f7fafc] md:block">
             <div className="overflow-x-auto">
               <div
                 className="min-w-[860px]"
@@ -935,11 +936,11 @@ export function DispatchBoardClient({
                   gridTemplateColumns: `68px repeat(${activeTechnicians.length}, minmax(215px, 1fr))`,
                 }}
               >
-                <div className="flex flex-col justify-between border-b border-r border-[#aeb6c0] bg-[#161d25] px-2 py-2.5 text-[#eef1f4]">
-                  <span className="font-mono-num text-[10px] font-semibold uppercase tracking-wider text-[#93a1af]">
+                <div className="flex flex-col justify-between border-b border-r border-[#7f9ab0] bg-[#081a30] px-2 py-2.5 text-[#edf3f8]">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#9db4ca]">
                     Hour
                   </span>
-                  <span className="font-mono-num text-[11px] font-semibold text-[#eef1f4]">
+                  <span className="font-mono-num text-[11px] font-semibold text-[#edf3f8]">
                     {isViewingToday ? nowDt.toFormat("HH:mm") : dateStr.slice(5)}
                   </span>
                 </div>
@@ -951,35 +952,35 @@ export function DispatchBoardClient({
                   return (
                     <div
                       key={tech.id}
-                      className={`border-b border-[#aeb6c0] bg-[#eef0f3] px-3 py-2.5 ${
-                        idx < activeTechnicians.length - 1 ? "border-r border-r-[#c6ccd3]" : ""
+                      className={`border-b border-[#1c3858] bg-[#0d2748] px-3 py-3 text-[#edf3f8] ${
+                        idx < activeTechnicians.length - 1 ? "border-r border-r-[#b4c5d4]" : ""
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5">
-                            <h2 className="truncate text-[13px] font-bold text-[#1a222c]">
+                            <h2 className="truncate text-[15px] font-bold text-[#edf3f8]">
                               {tech.name}
                             </h2>
                             {tech.vanNumber ? (
-                              <span className="font-mono-num shrink-0 border border-[#c6ccd3] bg-[#ffffff] px-1 py-0.5 text-[10px] font-semibold text-[#5a6572]">
+                              <span className="font-mono-num shrink-0 border border-[#33506e] bg-[#081a30] px-1.5 py-0.5 text-[10px] font-bold text-[#edf3f8]">
                                 {tech.vanNumber}
                               </span>
                             ) : null}
                           </div>
-                          <p className="truncate text-[11px] text-[#5a6572]">
+                          <p className="truncate text-[11px] font-medium text-[#9db4ca]">
                             {tech.specialty}
                           </p>
                         </div>
 
                         <div className="flex shrink-0 items-center gap-1.5">
-                          <span className="font-mono-num border border-[#c6ccd3] bg-[#ffffff] px-1.5 py-0.5 text-[11px] font-semibold text-[#1a222c]">
+                          <span className="font-mono-num border border-[#33506e] bg-[#081a30] px-1.5 py-0.5 text-[11px] font-bold text-[#edf3f8]">
                             {activeCount}/{techJobs.length}
                           </span>
                           <Link
                             href={`/tech?techId=${tech.id}`}
                             title={`Open ${tech.name}'s mobile route`}
-                            className="rounded-[2px] border border-[#c6ccd3] bg-[#ffffff] p-1 text-[#5a6572] hover:border-[#1a222c] hover:text-[#1a222c]"
+                            className="rounded-[2px] border border-[#33506e] bg-[#081a30] p-1.5 text-[#9db4ca] hover:text-[#edf3f8]"
                           >
                             <Smartphone className="h-3.5 w-3.5" />
                           </Link>
@@ -987,22 +988,22 @@ export function DispatchBoardClient({
                       </div>
 
                       <div className="mt-2">
-                        <div className="flex items-center justify-between text-[10px] text-[#5a6572]">
-                          <span className="font-mono-num uppercase tracking-wider">
+                        <div className="flex items-center justify-between text-[10px] text-[#4d6379]">
+                          <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#9db4ca]">
                             Booked
                           </span>
                           <span
                             className={`font-mono-num font-semibold ${
-                              overbooked ? "text-[#d94f16]" : "text-[#1a222c]"
+                              overbooked ? "text-[#ff8a50]" : "text-[#edf3f8]"
                             }`}
                           >
                             {bookedHours.toFixed(1)}h / 8.0h
                           </span>
                         </div>
-                        <div className="mt-1 h-1.5 w-full bg-[#d6dbe0]">
+                        <div className="mt-1.5 h-2 w-full bg-[#16345a]">
                           <div
                             className={`h-full ${
-                              overbooked ? "bg-[#d94f16]" : "bg-[#161d25]"
+                              overbooked ? "bg-[#d9480f]" : "bg-[#edf3f8]"
                             }`}
                             style={{ width: `${fillPct}%` }}
                           />
@@ -1013,7 +1014,7 @@ export function DispatchBoardClient({
                               <span
                                 key={j.id}
                                 title={`${j.jobNumber}: ${STATUS_LABELS[j.status as JobStatus] ?? j.status}`}
-                                className={`h-full flex-1 ${STATUS_BAR_BG[j.status] ?? "bg-[#5a6572]"}`}
+                                className={`h-full flex-1 ${STATUS_BAR_BG[j.status] ?? "bg-[#4d6379]"}`}
                               />
                             ))}
                           </div>
@@ -1025,11 +1026,11 @@ export function DispatchBoardClient({
 
                 {timelineConfig.hasPriorDayJobs ? (
                   <>
-                    <div className="flex flex-col justify-start border-b border-r border-[#c6ccd3] border-l-[3px] border-l-[#d94f16] bg-[#eef0f3] px-2 py-2">
-                      <span className="font-mono-num text-[10px] font-bold uppercase tracking-wider text-[#d94f16]">
+                    <div className="flex flex-col justify-start border-b border-r border-[#b4c5d4] bg-[#f7ead2] px-2 py-2">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#9a6206]">
                         Prior
                       </span>
-                      <span className="font-mono-num text-[10px] text-[#5a6572]">
+                      <span className="text-[10px] font-medium text-[#4d6379]">
                         Carryover
                       </span>
                     </div>
@@ -1045,16 +1046,16 @@ export function DispatchBoardClient({
                       return (
                         <div
                           key={`prior-${tech.id}`}
-                          className={`border-b border-[#c6ccd3] bg-[#ffffff] ${
+                          className={`border-b border-[#b4c5d4] bg-[#f7fafc] ${
                             idx < activeTechnicians.length - 1
-                              ? "border-r border-r-[#c6ccd3]"
+                              ? "border-r border-r-[#b4c5d4]"
                               : ""
                           }`}
                         >
                           {slotJobs.length === 0 ? (
-                            <div className="h-7 bg-[#eef0f3]/35" />
+                            <div className="h-7 bg-[#e2eaf1]/35" />
                           ) : (
-                            <div className="divide-y divide-[#c6ccd3]">
+                            <div className="divide-y divide-[#b4c5d4]">
                               {slotJobs.map((job) => renderJobRow(job))}
                             </div>
                           )}
@@ -1069,17 +1070,19 @@ export function DispatchBoardClient({
                   return (
                     <div key={hour} className="contents">
                       <div
-                        className={`flex flex-col justify-between border-b border-r border-[#c6ccd3] px-2 py-1.5 ${
+                        className={`flex flex-col justify-between border-b border-r border-[#b4c5d4] px-2 py-2 ${
                           isNowHour
-                            ? "border-l-[3px] border-l-[#d94f16] bg-[#161d25] text-[#eef1f4]"
-                            : "bg-[#eef0f3] text-[#5a6572]"
+                            ? "bg-[#d9480f] text-white"
+                            : hour % 2 === 0
+                              ? "bg-[#e2eaf1] text-[#4d6379]"
+                              : "bg-[#e9eff4] text-[#4d6379]"
                         }`}
                       >
                         <span className="font-mono-num text-[11px] font-semibold">
                           {formatHourTick(hour)}
                         </span>
                         {isNowHour ? (
-                          <span className="font-mono-num text-[9px] font-bold uppercase tracking-wider text-[#d94f16]">
+                          <span className="text-[9px] font-bold uppercase tracking-wider text-white">
                             Now
                           </span>
                         ) : null}
@@ -1100,18 +1103,22 @@ export function DispatchBoardClient({
                         return (
                           <div
                             key={`${hour}-${tech.id}`}
-                            className={`border-b border-[#c6ccd3] ${
-                              isNowHour ? "bg-[#eef0f3]/45" : "bg-[#ffffff]"
+                            className={`border-b border-[#b4c5d4] ${
+                              isNowHour
+                                ? "bg-[#f7ead2]/60"
+                                : hour % 2 === 0
+                                  ? "bg-[#f7fafc]"
+                                  : "bg-[#e9eff4]"
                             } ${
                               idx < activeTechnicians.length - 1
-                                ? "border-r border-r-[#c6ccd3]"
+                                ? "border-r border-r-[#b4c5d4]"
                                 : ""
                             }`}
                           >
                             {slotJobs.length === 0 ? (
                               <div className="h-7" />
                             ) : (
-                              <div className="divide-y divide-[#c6ccd3]">
+                              <div className="divide-y divide-[#b4c5d4]">
                                 {slotJobs.map((job) => renderJobRow(job))}
                               </div>
                             )}
@@ -1133,57 +1140,57 @@ export function DispatchBoardClient({
               return (
                 <div
                   key={tech.id}
-                  className="border border-[#c6ccd3] bg-[#ffffff]"
+                  className="border border-[#b4c5d4] bg-[#f7fafc]"
                 >
-                  <div className="border-b border-[#aeb6c0] bg-[#eef0f3] px-3 py-2.5">
+                  <div className="border-b border-[#1c3858] bg-[#0d2748] px-3 py-3 text-[#edf3f8]">
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <div className="flex items-center gap-2">
-                          <h2 className="text-[13px] font-bold text-[#1a222c]">
+                          <h2 className="text-[15px] font-bold text-[#edf3f8]">
                             {tech.name}
                           </h2>
                           {tech.vanNumber ? (
-                            <span className="font-mono-num border border-[#c6ccd3] bg-[#ffffff] px-1.5 py-0.5 text-[10px] font-semibold text-[#5a6572]">
+                            <span className="font-mono-num border border-[#33506e] bg-[#081a30] px-1.5 py-0.5 text-[10px] font-bold text-[#edf3f8]">
                               {tech.vanNumber}
                             </span>
                           ) : null}
                         </div>
-                        <p className="text-[11px] text-[#5a6572]">{tech.specialty}</p>
+                        <p className="text-[11px] font-medium text-[#9db4ca]">{tech.specialty}</p>
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <span className="font-mono-num border border-[#c6ccd3] bg-[#ffffff] px-1.5 py-0.5 text-[11px] font-semibold text-[#1a222c]">
+                        <span className="font-mono-num border border-[#33506e] bg-[#081a30] px-1.5 py-0.5 text-[11px] font-bold text-[#edf3f8]">
                           {activeCount}/{techJobs.length}
                         </span>
                         <Link
                           href={`/tech?techId=${tech.id}`}
                           title={`Open ${tech.name}'s mobile route`}
-                          className="rounded-[2px] border border-[#c6ccd3] bg-[#ffffff] p-1 text-[#5a6572]"
+                          className="rounded-[2px] border border-[#33506e] bg-[#081a30] p-1.5 text-[#9db4ca]"
                         >
                           <Smartphone className="h-3.5 w-3.5" />
                         </Link>
                       </div>
                     </div>
                     <div className="mt-2 flex items-center gap-2">
-                      <div className="h-1.5 flex-1 bg-[#d6dbe0]">
+                      <div className="h-2 flex-1 bg-[#16345a]">
                         <div
                           className={`h-full ${
-                            overbooked ? "bg-[#d94f16]" : "bg-[#161d25]"
+                            overbooked ? "bg-[#d9480f]" : "bg-[#081a30]"
                           }`}
                           style={{ width: `${fillPct}%` }}
                         />
                       </div>
-                      <span className="font-mono-num text-[10px] font-semibold text-[#5a6572]">
+                      <span className="font-mono-num text-[10px] font-bold text-[#9db4ca]">
                         {bookedHours.toFixed(1)}h
                       </span>
                     </div>
                   </div>
 
                   {techJobs.length === 0 ? (
-                    <div className="px-3 py-3 text-[12px] text-[#5a6572]">
+                    <div className="px-3 py-3 text-[12px] text-[#4d6379]">
                       No matching jobs scheduled for this lane.
                     </div>
                   ) : (
-                    <div className="divide-y divide-[#c6ccd3]">
+                    <div className="divide-y divide-[#b4c5d4]">
                       {techJobs.map((job) => renderJobRow(job))}
                     </div>
                   )}

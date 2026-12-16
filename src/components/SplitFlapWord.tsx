@@ -110,7 +110,7 @@ export function SplitFlapWord() {
     <span
       ref={rootRef}
       aria-hidden="true"
-      className="inline-flex items-center gap-[0.1em] align-middle"
+      className="inline-flex items-center gap-[0.08em] align-middle"
     >
       {currentChars.map((char, idx) => {
         const shouldFlip =
@@ -124,8 +124,10 @@ export function SplitFlapWord() {
             style={
               shouldFlip ? { animationDelay: `${idx * STAGGER_MS}ms` } : undefined
             }
-            className={`split-flap-tile font-mono-num relative inline-flex h-[1.32em] w-[0.92em] items-center justify-center rounded-[2px] border border-[#2a3441] bg-[#161d25] text-[0.68em] font-bold uppercase leading-none text-[#eef1f4] select-none ${
-              finalAccent ? "split-flap-tile-final" : ""
+            className={`split-flap-tile relative inline-flex h-[1.18em] w-[0.8em] items-center justify-center rounded-[2px] border bg-[#0d2748] text-[0.72em] font-bold uppercase leading-none text-[#edf3f8] select-none ${
+              finalAccent
+                ? "split-flap-tile-final border-[#d9480f]"
+                : "border-[#1c3858]"
             } ${shouldFlip ? "split-flap-flip" : ""}`}
           >
             {isLetter ? char : "\u00A0"}

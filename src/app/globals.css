@@ -1,32 +1,72 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #e9ebee;
-  --bg-surface: #ffffff;
-  --bg-secondary: #eef0f3;
-  --bg-rail: #161d25;
-  --ink-primary: #1a222c;
-  --ink-secondary: #5a6572;
-  --ink-on-dark: #eef1f4;
-  --ink-muted-dark: #93a1af;
-  --border-hairline: #c6ccd3;
-  --border-rule: #aeb6c0;
-  --accent-urgent: #d94f16;
-  --accent-urgent-hover: #b53f0f;
-  --status-en-route: #2563a8;
-  --status-on-site: #1e7a4f;
+  --bg-canvas: #dde5ec;
+  --bg-surface: #f7fafc;
+  --bg-secondary: #e2eaf1;
+  --bg-zebra: #e9eff4;
+  --bg-navy: #081a30;
+  --bg-panel-navy: #0d2748;
+  --border-navy: #1c3858;
+  --ink-primary: #0d2138;
+  --ink-secondary: #4d6379;
+  --ink-faint: #7d93a9;
+  --ink-on-dark: #edf3f8;
+  --ink-muted-dark: #9db4ca;
+  --border-hairline: #b4c5d4;
+  --border-rule: #7f9ab0;
+  --accent-orange: #d9480f;
+  --accent-orange-hover: #b93c0b;
+  --status-en-route: #175f9e;
+  --status-on-site: #14704a;
+  --status-completed: #64798d;
+  --status-follow-up: #9a6206;
+  --status-follow-up-bg: #f7ead2;
+  --status-scheduled: #0d2138;
+  --radius-control: 2px;
 }
 
 body {
   background-color: var(--bg-canvas);
   color: var(--ink-primary);
   font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  font-size: 14px;
   -webkit-font-smoothing: antialiased;
+}
+
+.font-cond {
+  font-family: var(--font-cond), var(--font-sans), system-ui, sans-serif;
 }
 
 .font-mono-num {
   font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
   font-variant-numeric: tabular-nums;
+}
+
+.signage-label {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+}
+
+.signage-band {
+  background-color: var(--bg-navy);
+  color: var(--ink-on-dark);
+  border-radius: 0;
+}
+
+.route-line {
+  background-color: var(--border-rule);
+}
+
+.ledger-row:nth-child(odd) {
+  background-color: var(--bg-surface);
+}
+
+.ledger-row:nth-child(even) {
+  background-color: var(--bg-zebra);
 }
 
 @keyframes toggle-knob-squash {
@@ -67,17 +107,17 @@ body {
   right: 0;
   top: 50%;
   height: 1px;
-  background-color: rgba(9, 13, 18, 0.85);
+  background-color: rgba(8, 26, 48, 0.9);
   pointer-events: none;
 }
 
 .split-flap-tile-final::after {
-  background-color: rgba(217, 79, 22, 0.72);
+  background-color: rgba(217, 72, 15, 0.85);
 }
 
 .split-flap-flip {
   transform-origin: center center;
-  animation: split-flap-turn 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: split-flap-turn 250ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* Press feedback so buttons never feel dead. */
@@ -96,7 +136,7 @@ button {
 
 .expanding-search {
   transition-property: width, border-color;
-  transition-duration: 240ms;
+  transition-duration: 220ms;
   transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -118,12 +158,12 @@ button {
 
 .toggle-knob-slide {
   transition-property: transform;
-  transition-duration: 260ms;
+  transition-duration: 240ms;
   transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .toggle-knob-squash {
-  animation: toggle-knob-squash 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: toggle-knob-squash 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -147,5 +187,48 @@ button {
   .toggle-knob-squash,
   .split-flap-flip {
     animation: none !important;
+  }
+}
+
+/* Browser surfaces themed from the palette. */
+::selection {
+  background-color: #0d2748;
+  color: #edf3f8;
+}
+
+:focus-visible {
+  outline: 2px solid #d9480f;
+  outline-offset: 2px;
+}
+
+input,
+textarea,
+select {
+  caret-color: #d9480f;
+}
+
+button,
+a,
+select,
+input[type="checkbox"] {
+  touch-action: manipulation;
+}
+
+[role="dialog"] {
+  overscroll-behavior: contain;
+}
+
+/* Dense data scans better with zebra rows and kept borders. */
+tbody tr:nth-child(even) {
+  background-color: var(--bg-zebra);
+}
+
+.ledger-zebra > *:nth-child(even) {
+  background-color: var(--bg-zebra);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 }

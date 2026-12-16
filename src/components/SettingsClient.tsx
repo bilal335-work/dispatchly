@@ -54,15 +54,15 @@ export function SettingsClient({
 
   return (
     <div className="mx-auto max-w-2xl text-[13px]">
-      <div className="border border-[#c6ccd3] bg-[#ffffff]">
-        <div className="border-b border-[#c6ccd3] bg-[#eef0f3] px-5 py-3.5">
-          <p className="font-mono-num text-[11px] font-semibold uppercase tracking-wider text-[#5a6572]">
+      <div className="border border-[#b4c5d4] bg-[#f7fafc]">
+        <div className="border-b border-[#b4c5d4] bg-[#e2eaf1] px-5 py-3.5">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#4d6379]">
             Workspace Profile
           </p>
-          <h1 className="text-[18px] font-bold text-[#1a222c]">
+          <h1 className="font-cond text-[34px] font-bold uppercase leading-none tracking-wide text-[#0d2138]">
             Company Settings
           </h1>
-          <p className="mt-0.5 max-w-[65ch] text-[12px] text-[#5a6572]">
+          <p className="mt-0.5 max-w-[65ch] text-[12px] text-[#4d6379]">
             These details appear on your dispatch board and public customer ETA links.
           </p>
         </div>
@@ -70,7 +70,7 @@ export function SettingsClient({
         <form onSubmit={handleSave} className="space-y-4 p-5">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="font-mono-num block text-[11px] font-semibold uppercase tracking-wider text-[#5a6572]">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#4d6379]">
                 Company name
               </label>
               <input
@@ -78,11 +78,11 @@ export function SettingsClient({
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="mt-1 w-full rounded-[2px] border border-[#c6ccd3] px-3 py-2 text-[13px] text-[#1a222c] outline-none focus:border-[#1a222c]"
+                className="mt-1 w-full rounded-[2px] border border-[#b4c5d4] px-3 py-2 text-[13px] text-[#0d2138] outline-none focus:border-[#0d2138]"
               />
             </div>
             <div>
-              <label className="font-mono-num block text-[11px] font-semibold uppercase tracking-wider text-[#5a6572]">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#4d6379]">
                 Trade focus
               </label>
               <input
@@ -90,31 +90,31 @@ export function SettingsClient({
                 required
                 value={trade}
                 onChange={(e) => setTrade(e.target.value)}
-                className="mt-1 w-full rounded-[2px] border border-[#c6ccd3] px-3 py-2 text-[13px] text-[#1a222c] outline-none focus:border-[#1a222c]"
+                className="mt-1 w-full rounded-[2px] border border-[#b4c5d4] px-3 py-2 text-[13px] text-[#0d2138] outline-none focus:border-[#0d2138]"
               />
             </div>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="font-mono-num block text-[11px] font-semibold uppercase tracking-wider text-[#5a6572]">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#4d6379]">
                 Dispatch phone
               </label>
               <input
                 type="text"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="mt-1 w-full rounded-[2px] border border-[#c6ccd3] px-3 py-2 text-[13px] text-[#1a222c] outline-none focus:border-[#1a222c]"
+                className="mt-1 w-full rounded-[2px] border border-[#b4c5d4] px-3 py-2 text-[13px] text-[#0d2138] outline-none focus:border-[#0d2138]"
               />
             </div>
             <div>
-              <label className="font-mono-num block text-[11px] font-semibold uppercase tracking-wider text-[#5a6572]">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#4d6379]">
                 Timezone
               </label>
               <select
                 value={timezone}
                 onChange={(e) => setTimezone(e.target.value)}
-                className="mt-1 w-full rounded-[2px] border border-[#c6ccd3] bg-[#ffffff] px-3 py-2 text-[13px] text-[#1a222c] outline-none focus:border-[#1a222c]"
+                className="mt-1 w-full rounded-[2px] border border-[#b4c5d4] bg-[#f7fafc] px-3 py-2 text-[13px] text-[#0d2138] outline-none focus:border-[#0d2138]"
               >
                 {TIMEZONES.map((tz) => (
                   <option key={tz} value={tz}>
@@ -126,24 +126,24 @@ export function SettingsClient({
           </div>
 
           <div>
-            <label className="font-mono-num block text-[11px] font-semibold uppercase tracking-wider text-[#5a6572]">
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#4d6379]">
               Shop address
             </label>
             <input
               type="text"
               value={address}
               onChange={(e) => setAddress(e.target.value)}
-              className="mt-1 w-full rounded-[2px] border border-[#c6ccd3] px-3 py-2 text-[13px] text-[#1a222c] outline-none focus:border-[#1a222c]"
+              className="mt-1 w-full rounded-[2px] border border-[#b4c5d4] px-3 py-2 text-[13px] text-[#0d2138] outline-none focus:border-[#0d2138]"
             />
           </div>
 
           {error ? (
-            <p className="border border-[#d94f16] border-l-4 bg-[#eef0f3] px-3 py-2 text-[12px] text-[#b53f0f]">
+            <p className="border border-[#d9480f] bg-[#e2eaf1] px-3 py-2 text-[12px] text-[#b93c0b]">
               {error}
             </p>
           ) : null}
           {savedMsg ? (
-            <p className="border border-[#1e7a4f] border-l-4 bg-[#eef0f3] px-3 py-2 text-[12px] font-medium text-[#1e7a4f]">
+            <p className="border border-[#14704a] bg-[#e2eaf1] px-3 py-2 text-[12px] font-medium text-[#14704a]">
               {savedMsg}
             </p>
           ) : null}
@@ -151,7 +151,7 @@ export function SettingsClient({
           <button
             type="submit"
             disabled={saving}
-            className="rounded-[2px] bg-[#d94f16] px-4 py-2 text-[13px] font-semibold text-[#ffffff] hover:bg-[#b53f0f] disabled:opacity-60"
+            className="rounded-[2px] bg-[#d9480f] px-4 py-2 text-[13px] font-semibold text-[#ffffff] hover:bg-[#b93c0b] disabled:opacity-60"
           >
             {saving ? "Saving..." : "Save settings"}
           </button>

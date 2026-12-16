@@ -125,7 +125,7 @@ export function ProgressButton({
         style={fillStyle}
       />
       <span
-        className={`relative z-10 ${phase !== "idle" ? "text-[#eef1f4]" : ""}`}
+        className={`relative z-10 ${phase !== "idle" ? "text-[#edf3f8]" : ""}`}
       >
         {children}
       </span>

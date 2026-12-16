@@ -41,13 +41,13 @@ export function DemoLoginButton({
         disabled={loading}
         className={
           className ??
-          "inline-flex items-center justify-center rounded-[2px] border border-[#1a222c] bg-[#ffffff] px-4 py-2.5 text-sm font-semibold text-[#1a222c] transition hover:bg-[#eef0f3] disabled:opacity-60"
+          "inline-flex items-center justify-center rounded-[2px] border border-[#d9480f] bg-[#d9480f] px-4 py-2.5 text-sm font-semibold text-[#f7fafc] transition hover:bg-[#b93c0b] disabled:opacity-60"
         }
       >
         {loading ? "Loading demo..." : label}
       </button>
       {error ? (
-        <p className="mt-2 text-xs text-[#b53f0f]" role="alert">
+        <p className="mt-2 text-xs font-medium text-[#b93c0b]" role="alert">
           {error}
         </p>
       ) : null}

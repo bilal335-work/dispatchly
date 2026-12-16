@@ -180,7 +180,7 @@ export function StatusFilterTabs({
         <span
           ref={pillRef}
           aria-hidden="true"
-          className="status-pill-glide pointer-events-none absolute top-0 left-0 z-0 rounded-[2px] bg-[#161d25]"
+          className="status-pill-glide pointer-events-none absolute top-0 left-0 z-0 rounded-[2px] border-b-2 border-b-[#d9480f] bg-[#081a30]"
           style={{
             left: `${pill.left}px`,
             top: `${pill.top}px`,
@@ -206,13 +206,22 @@ export function StatusFilterTabs({
             type="button"
             aria-pressed={active}
             onClick={() => onChange(option.value)}
-            className={`font-mono-num relative z-10 rounded-[2px] border px-2 py-1 text-[11px] font-semibold uppercase tracking-wider transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d94f16] ${
+            className={`relative z-10 inline-flex items-center gap-1.5 rounded-[2px] border px-2.5 py-1 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d9480f] ${
               active
-                ? `border-[#161d25] text-[#eef1f4] ${pill ? "bg-transparent" : "bg-[#161d25]"}`
-                : "border-[#c6ccd3] bg-transparent text-[#5a6572] hover:text-[#1a222c]"
+                ? `border-[#081a30] text-[#edf3f8] ${pill ? "bg-transparent" : "border-b-2 border-b-[#d9480f] bg-[#081a30]"}`
+                : "border-[#b4c5d4] bg-[#f7fafc] text-[#4d6379] hover:border-[#7f9ab0] hover:text-[#0d2138]"
             }`}
           >
-            {option.label} ({option.count})
+            <span className="font-cond text-[12px] font-bold uppercase tracking-wider">
+              {option.label}
+            </span>
+            <span
+              className={`font-mono-num text-[11px] font-semibold ${
+                active ? "text-[#9db4ca]" : "text-[#4d6379]"
+              }`}
+            >
+              {option.count}
+            </span>
           </button>
         );
       })}

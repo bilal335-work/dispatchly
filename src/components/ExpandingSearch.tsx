@@ -69,10 +69,10 @@ export function ExpandingSearch({
       ref={containerRef}
       onBlur={handleContainerBlur}
       onKeyDown={handleKeyDown}
-      className={`expanding-search relative flex h-8 items-center overflow-hidden rounded-[2px] border bg-[#ffffff] focus-within:border-[#1a222c] has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-[#d94f16] ${
+      className={`expanding-search relative flex h-8 items-center overflow-hidden rounded-[2px] border bg-[#f7fafc] focus-within:border-[#0d2138] has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-[#d9480f] ${
         isExpanded
-          ? "w-full border-[#1a222c] sm:w-64"
-          : "w-8 border-[#c6ccd3] hover:border-[#1a222c]"
+          ? "w-full border-[#0d2138] sm:w-64"
+          : "w-8 border-[#b4c5d4] hover:border-[#0d2138]"
       }`}
     >
       <button
@@ -83,8 +83,8 @@ export function ExpandingSearch({
         tabIndex={isExpanded ? -1 : 0}
         aria-hidden={isExpanded}
         onClick={handleExpand}
-        className={`flex h-8 w-8 shrink-0 items-center justify-center text-[#5a6572] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#d94f16] ${
-          isExpanded ? "pointer-events-none" : "hover:text-[#1a222c]"
+        className={`flex h-8 w-8 shrink-0 items-center justify-center text-[#4d6379] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#d9480f] ${
+          isExpanded ? "pointer-events-none" : "hover:text-[#0d2138]"
         }`}
       >
         <Search className="h-3.5 w-3.5" aria-hidden="true" />
@@ -99,7 +99,7 @@ export function ExpandingSearch({
         aria-label={label}
         tabIndex={isExpanded ? 0 : -1}
         aria-hidden={!isExpanded}
-        className={`expanding-search-input h-full min-w-0 flex-1 bg-transparent pr-2 text-[12px] text-[#1a222c] outline-none placeholder:text-[#5a6572] [&::-webkit-search-cancel-button]:hidden ${
+        className={`expanding-search-input h-full min-w-0 flex-1 bg-transparent pr-2 text-[12px] text-[#0d2138] outline-none placeholder:text-[#4d6379] [&::-webkit-search-cancel-button]:hidden ${
           isExpanded ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
       />
@@ -109,7 +109,7 @@ export function ExpandingSearch({
           type="button"
           onClick={handleClear}
           aria-label="Clear search"
-          className="mr-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-[2px] text-[#5a6572] hover:bg-[#eef0f3] hover:text-[#1a222c] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#d94f16]"
+          className="mr-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-[2px] text-[#4d6379] hover:bg-[#e2eaf1] hover:text-[#0d2138] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#d9480f]"
         >
           <X className="h-3 w-3" aria-hidden="true" />
         </button>

@@ -1,48 +1,44 @@
 import { STATUS_LABELS, isJobStatus } from "@/lib/dispatch/state-machine";
 
-export const STATUS_TICK_COLORS: Record<string, string> = {
-  SCHEDULED: "border-l-[#5a6572]",
-  EN_ROUTE: "border-l-[#2563a8]",
-  ON_SITE: "border-l-[#1e7a4f]",
-  COMPLETED: "border-l-[#aeb6c0]",
-  NEEDS_FOLLOW_UP: "border-l-[#d94f16]",
-};
-
 export const STATUS_BAR_BG: Record<string, string> = {
-  SCHEDULED: "bg-[#5a6572]",
-  EN_ROUTE: "bg-[#2563a8]",
-  ON_SITE: "bg-[#1e7a4f]",
-  COMPLETED: "bg-[#aeb6c0]",
-  NEEDS_FOLLOW_UP: "bg-[#d94f16]",
+  SCHEDULED: "bg-[#0d2138]",
+  EN_ROUTE: "bg-[#175f9e]",
+  ON_SITE: "bg-[#14704a]",
+  COMPLETED: "bg-[#64798d]",
+  NEEDS_FOLLOW_UP: "bg-[#9a6206]",
 };
 
 const STATUS_STYLES: Record<string, string> = {
-  SCHEDULED: "border-[#c6ccd3] border-l-2 border-l-[#5a6572] bg-[#eef0f3] text-[#1a222c]",
-  EN_ROUTE: "border-[#c6ccd3] border-l-2 border-l-[#2563a8] bg-[#ffffff] text-[#2563a8]",
-  ON_SITE: "border-[#c6ccd3] border-l-2 border-l-[#1e7a4f] bg-[#ffffff] text-[#1e7a4f]",
-  COMPLETED: "border-[#c6ccd3] border-l-2 border-l-[#aeb6c0] bg-[#eef0f3] text-[#5a6572]",
+  SCHEDULED:
+    "border-[#b4c5d4] bg-[#e2eaf1] text-[#0d2138]",
+  EN_ROUTE:
+    "border-[#b4c5d4] bg-[#f7fafc] text-[#175f9e]",
+  ON_SITE:
+    "border-[#b4c5d4] bg-[#f7fafc] text-[#14704a]",
+  COMPLETED:
+    "border-[#b4c5d4] bg-[#e9eff4] text-[#4d6379]",
   NEEDS_FOLLOW_UP:
-    "border-[#c6ccd3] border-l-2 border-l-[#d94f16] bg-[#ffffff] text-[#b53f0f]",
+    "border-[#9a6206]/45 bg-[#f7ead2] text-[#9a6206]",
 };
 
 const DOT_STYLES: Record<string, string> = {
-  SCHEDULED: "bg-[#5a6572]",
-  EN_ROUTE: "bg-[#2563a8]",
-  ON_SITE: "bg-[#1e7a4f]",
-  COMPLETED: "bg-[#aeb6c0]",
-  NEEDS_FOLLOW_UP: "bg-[#d94f16]",
+  SCHEDULED: "bg-[#0d2138]",
+  EN_ROUTE: "bg-[#175f9e]",
+  ON_SITE: "bg-[#14704a]",
+  COMPLETED: "bg-[#64798d]",
+  NEEDS_FOLLOW_UP: "bg-[#9a6206]",
 };
 
 export function JobStatusBadge({ status }: { status: string }) {
   const label = isJobStatus(status) ? STATUS_LABELS[status] : status;
   const cls =
     STATUS_STYLES[status] ??
-    "border-[#c6ccd3] border-l-2 border-l-[#5a6572] bg-[#eef0f3] text-[#5a6572]";
-  const dotCls = DOT_STYLES[status] ?? "bg-[#5a6572]";
+    "border-[#b4c5d4] bg-[#e2eaf1] text-[#0d2138]";
+  const dotCls = DOT_STYLES[status] ?? "bg-[#0d2138]";
 
   return (
     <span
-      className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-none border px-1.5 py-0.5 text-[11px] font-semibold leading-none ${cls}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-none border px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide leading-none ${cls}`}
     >
       <span className={`h-1.5 w-1.5 shrink-0 ${dotCls}`} aria-hidden="true" />
       <span>{label}</span>
@@ -53,7 +49,7 @@ export function JobStatusBadge({ status }: { status: string }) {
 export function PriorityBadge({ priority }: { priority: string }) {
   if (priority !== "URGENT") return null;
   return (
-    <span className="font-mono-num inline-flex items-center rounded-none bg-[#d94f16] px-1.5 py-0.5 text-[10px] font-semibold uppercase leading-none tracking-wider text-[#ffffff]">
+    <span className="inline-flex items-center rounded-none bg-[#d9480f] px-1.5 py-0.5 text-[10px] font-bold uppercase leading-none tracking-wider text-[#f7fafc]">
       Urgent
     </span>
   );
@@ -78,25 +74,25 @@ export function LiveIndicator({
         : "POLLING";
 
   const containerCls = dark
-    ? "border-[#2e3a48] bg-[#1e2733] text-[#eef1f4]"
-    : "border-[#c6ccd3] bg-[#eef0f3] text-[#1a222c]";
+    ? "border-[#1c3858] bg-[#0d2748] text-[#edf3f8]"
+    : "border-[#b4c5d4] bg-[#f7fafc] text-[#0d2138]";
 
   const dotCls =
     state === "live"
-      ? "bg-[#1e7a4f]"
+      ? "bg-[#14704a] ring-1 ring-[#edf3f8]/30"
       : state === "reconnecting"
-        ? "bg-[#d94f16]"
-        : "bg-[#93a1af]";
+        ? "bg-[#d9480f]"
+        : "bg-[#64798d]";
 
   return (
     <span
-      className={`font-mono-num inline-flex items-center gap-1.5 rounded-none border px-2 py-1 text-[11px] font-medium uppercase tracking-wider ${containerCls}`}
+      className={`inline-flex items-center gap-1.5 rounded-none border px-2 py-1 text-[11px] font-bold uppercase tracking-wider ${containerCls}`}
       title="Realtime board updates via Server-Sent Events"
     >
-      <span className={`h-1.5 w-1.5 shrink-0 ${dotCls}`} aria-hidden="true" />
+      <span className={`h-2 w-2 shrink-0 ${dotCls}`} aria-hidden="true" />
       <span>{label}</span>
       {lastUpdatedLabel ? (
-        <span className={dark ? "text-[#93a1af]" : "text-[#5a6572]"}>
+        <span className={`font-mono-num ${dark ? "text-[#9db4ca]" : "text-[#4d6379]"}`}>
           {lastUpdatedLabel}
         </span>
       ) : null}
