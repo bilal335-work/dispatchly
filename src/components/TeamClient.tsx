@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Phone, Plus, Smartphone, Truck } from "lucide-react";
+import { ActiveToggle } from "@/components/ActiveToggle";
 import type { DispatchTechnician } from "@/lib/types";
 
 export function TeamClient({
@@ -48,16 +49,31 @@ export function TeamClient({
   }
 
   async function handleToggleActive(tech: DispatchTechnician) {
-    const res = await fetch(`/api/technicians/${tech.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ isActive: !tech.isActive }),
-    });
-    if (!res.ok) return;
-    const data = (await res.json()) as { technician: DispatchTechnician };
+    const nextIsActive = !tech.isActive;
     setTechnicians((prev) =>
-      prev.map((t) => (t.id === tech.id ? data.technician : t))
+      prev.map((t) => (t.id === tech.id ? { ...t, isActive: nextIsActive } : t))
     );
+    try {
+      const res = await fetch(`/api/technicians/${tech.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isActive: nextIsActive }),
+      });
+      if (!res.ok) {
+        setTechnicians((prev) =>
+          prev.map((t) => (t.id === tech.id ? tech : t))
+        );
+        return;
+      }
+      const data = (await res.json()) as { technician: DispatchTechnician };
+      setTechnicians((prev) =>
+        prev.map((t) => (t.id === tech.id ? data.technician : t))
+      );
+    } catch {
+      setTechnicians((prev) =>
+        prev.map((t) => (t.id === tech.id ? tech : t))
+      );
+    }
   }
 
   return (
@@ -120,13 +136,11 @@ export function TeamClient({
                     Route view
                   </Link>
                 ) : null}
-                <button
-                  type="button"
-                  onClick={() => handleToggleActive(tech)}
-                  className="rounded-[2px] border border-[#c6ccd3] px-2.5 py-1.5 text-[12px] font-medium text-[#5a6572] hover:border-[#1a222c] hover:bg-[#eef0f3] hover:text-[#1a222c]"
-                >
-                  {tech.isActive ? "Deactivate" : "Reactivate"}
-                </button>
+                <ActiveToggle
+                  checked={tech.isActive}
+                  onToggle={() => handleToggleActive(tech)}
+                  ariaLabel={`Lane active for ${tech.name}`}
+                />
               </div>
             </div>
           ))}

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { MapPin, Phone, Plus, Search } from "lucide-react";
+import { MapPin, Phone, Plus } from "lucide-react";
+import { ExpandingSearch } from "@/components/ExpandingSearch";
 import type { DispatchCustomer } from "@/lib/types";
 
 export function CustomersClient({
@@ -83,16 +84,12 @@ export function CustomersClient({
               Customers &amp; Service Addresses
             </h1>
           </div>
-          <div className="relative w-full sm:w-64">
-            <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-[#5a6572]" />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search name or address..."
-              className="w-full rounded-[2px] border border-[#c6ccd3] bg-[#ffffff] py-1.5 pl-8 pr-3 text-[12px] text-[#1a222c] outline-none focus:border-[#1a222c]"
-            />
-          </div>
+          <ExpandingSearch
+            value={search}
+            onChange={setSearch}
+            placeholder="Search name or address..."
+            label="Search customers"
+          />
         </div>
 
         <div className="divide-y divide-[#c6ccd3]">

@@ -21,6 +21,8 @@ import type {
 } from "@/lib/types";
 import { JobStatusBadge, PriorityBadge } from "@/components/StatusBadge";
 import { ConflictAlert } from "@/components/ConflictAlert";
+import { HoldToConfirmButton } from "@/components/HoldToConfirmButton";
+import { ProgressButton } from "@/components/ProgressButton";
 
 export function JobDetailDrawer({
   job,
@@ -46,8 +48,11 @@ export function JobDetailDrawer({
   const [transitionNote, setTransitionNote] = useState("");
   const [noteBody, setNoteBody] = useState("");
   const [copiedLink, setCopiedLink] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [busyAction, setBusyAction] = useState<
+    "transition" | "save" | "note" | null
+  >(null);
   const [error, setError] = useState<string | null>(null);
+  const isBusy = busyAction !== null;
 
   useEffect(() => {
     if (!job) return;
@@ -129,7 +134,7 @@ export function JobDetailDrawer({
 
   async function handleTransition(toStatus: string) {
     if (!job) return;
-    setBusy(true);
+    setBusyAction("transition");
     setError(null);
     try {
       const res = await fetch(`/api/jobs/${job.id}/transition`, {
@@ -150,14 +155,14 @@ export function JobDetailDrawer({
     } catch (err) {
       setError(err instanceof Error ? err.message : "Status update failed.");
     } finally {
-      setBusy(false);
+      setBusyAction(null);
     }
   }
 
   async function handleSaveAssignment(e: React.FormEvent) {
     e.preventDefault();
     if (!job) return;
-    setBusy(true);
+    setBusyAction("save");
     setError(null);
     try {
       const startUtc = localDateTimeToUtc(dateStr, startTime, timezone);
@@ -185,7 +190,7 @@ export function JobDetailDrawer({
       if (res.status === 409 && data.conflicts) {
         setConflicts(data.conflicts);
         setError(data.error || "Technician has an overlapping job.");
-        setBusy(false);
+        setBusyAction(null);
         return;
       }
 
@@ -197,14 +202,14 @@ export function JobDetailDrawer({
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to save changes.");
     } finally {
-      setBusy(false);
+      setBusyAction(null);
     }
   }
 
   async function handleAddNote(e: React.FormEvent) {
     e.preventDefault();
     if (!job || !noteBody.trim()) return;
-    setBusy(true);
+    setBusyAction("note");
     setError(null);
     try {
       const res = await fetch(`/api/jobs/${job.id}/notes`, {
@@ -224,7 +229,7 @@ export function JobDetailDrawer({
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to add note.");
     } finally {
-      setBusy(false);
+      setBusyAction(null);
     }
   }
 
@@ -339,6 +344,15 @@ export function JobDetailDrawer({
                 />
                 <div className="flex flex-wrap gap-2">
                   {allowedNext.map((nextStatus) => {
+                    if (nextStatus === "COMPLETED") {
+                      return (
+                        <HoldToConfirmButton
+                          key={`${job.id}-${job.status}`}
+                          disabled={isBusy}
+                          onConfirm={() => handleTransition(nextStatus)}
+                        />
+                      );
+                    }
                     const label = isJobStatus(nextStatus)
                       ? STATUS_LABELS[nextStatus]
                       : nextStatus;
@@ -348,16 +362,14 @@ export function JobDetailDrawer({
                         ? "border border-[#2563a8] bg-[#2563a8] text-[#ffffff] hover:bg-[#1d4f88]"
                         : nextStatus === "ON_SITE"
                           ? "border border-[#1e7a4f] bg-[#1e7a4f] text-[#ffffff] hover:bg-[#17603e]"
-                          : nextStatus === "COMPLETED"
-                            ? "border border-[#161d25] bg-[#161d25] text-[#eef1f4] hover:bg-[#232d39]"
-                            : isFollowUp
-                              ? "border border-[#d94f16] bg-[#ffffff] text-[#b53f0f] hover:bg-[#eef0f3]"
-                              : "border border-[#c6ccd3] bg-[#ffffff] text-[#1a222c] hover:bg-[#eef0f3]";
+                          : isFollowUp
+                            ? "border border-[#d94f16] bg-[#ffffff] text-[#b53f0f] hover:bg-[#eef0f3]"
+                            : "border border-[#c6ccd3] bg-[#ffffff] text-[#1a222c] hover:bg-[#eef0f3]";
                     return (
                       <button
                         key={nextStatus}
                         type="button"
-                        disabled={busy}
+                        disabled={isBusy}
                         onClick={() => handleTransition(nextStatus)}
                         className={`rounded-[2px] px-3 py-1.5 text-xs font-semibold transition disabled:opacity-50 ${statusBtnCls}`}
                       >
@@ -366,6 +378,11 @@ export function JobDetailDrawer({
                     );
                   })}
                 </div>
+                {allowedNext.includes("COMPLETED") ? (
+                  <p className="text-[11px] text-[#5a6572]">
+                    Completing closes the job. It cannot be reopened.
+                  </p>
+                ) : null}
               </>
             )}
           </section>
@@ -494,13 +511,17 @@ export function JobDetailDrawer({
             />
 
             <div className="flex justify-end">
-              <button
+              <ProgressButton
                 type="submit"
-                disabled={busy || (conflicts.length > 0 && !acknowledgeConflicts)}
-                className="rounded-[2px] bg-[#d94f16] px-3.5 py-1.5 text-xs font-semibold text-[#ffffff] transition hover:bg-[#b53f0f] disabled:opacity-50"
+                busy={busyAction === "save"}
+                disabled={isBusy || (conflicts.length > 0 && !acknowledgeConflicts)}
+                fillClassName="bg-[#b53f0f]"
+                className={`rounded-[2px] bg-[#d94f16] px-3.5 py-1.5 text-xs font-semibold text-[#ffffff] transition hover:bg-[#b53f0f] ${
+                  busyAction === "save" ? "" : "disabled:opacity-50"
+                }`}
               >
-                {busy ? "Saving..." : "Save assignment"}
-              </button>
+                Save assignment
+              </ProgressButton>
             </div>
           </form>
 
@@ -542,7 +563,7 @@ export function JobDetailDrawer({
               />
               <button
                 type="submit"
-                disabled={busy || !noteBody.trim()}
+                disabled={isBusy || !noteBody.trim()}
                 className="rounded-[2px] bg-[#161d25] px-3 py-1.5 text-xs font-semibold text-[#eef1f4] hover:bg-[#232d39] disabled:opacity-50"
               >
                 Add note

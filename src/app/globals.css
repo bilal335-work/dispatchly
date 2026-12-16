@@ -28,3 +28,67 @@ body {
   font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
   font-variant-numeric: tabular-nums;
 }
+
+@keyframes toggle-knob-squash {
+  0% {
+    transform: scaleX(1);
+  }
+  40% {
+    transform: scaleX(1.35);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.status-pill-glide {
+  transition-property: left, top, width, height;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.expanding-search {
+  transition-property: width, border-color;
+  transition-duration: 240ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.expanding-search-input {
+  transition-property: opacity;
+  transition-duration: 180ms;
+  transition-timing-function: ease-out;
+}
+
+.progress-button-fill {
+  will-change: transform, opacity;
+}
+
+.toggle-track {
+  transition-property: background-color;
+  transition-duration: 200ms;
+  transition-timing-function: ease-out;
+}
+
+.toggle-knob-slide {
+  transition-property: transform;
+  transition-duration: 260ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.toggle-knob-squash {
+  animation: toggle-knob-squash 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-pill-glide,
+  .expanding-search,
+  .expanding-search-input,
+  .progress-button-fill,
+  .toggle-track,
+  .toggle-knob-slide {
+    transition: none !important;
+  }
+
+  .toggle-knob-squash {
+    animation: none !important;
+  }
+}

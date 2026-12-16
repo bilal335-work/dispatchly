@@ -42,6 +42,8 @@ import {
 import { useDispatchRealtime } from "@/components/useDispatchRealtime";
 import { NewJobModal } from "@/components/NewJobModal";
 import { JobDetailDrawer } from "@/components/JobDetailDrawer";
+import { StatusFilterTabs } from "@/components/StatusFilterTabs";
+import { ProgressButton } from "@/components/ProgressButton";
 
 function getQuickNextAction(status: string): {
   toStatus: JobStatus;
@@ -279,6 +281,18 @@ export function DispatchBoardClient({
     };
   }, [jobs, now]);
 
+  const statusFilterOptions = useMemo(
+    () => [
+      { value: "ALL", label: "All", count: jobs.length },
+      ...JOB_STATUSES.map((status) => ({
+        value: status,
+        label: STATUS_LABELS[status],
+        count: statusCounts.counts[status],
+      })),
+    ],
+    [jobs.length, statusCounts.counts]
+  );
+
   const timelineConfig = useMemo(() => {
     let minHour = 7;
     let maxHour = 18;
@@ -433,14 +447,20 @@ export function DispatchBoardClient({
               </span>
             ) : null}
             {quick ? (
-              <button
+              <ProgressButton
                 type="button"
+                busy={transitioningId === job.id}
                 disabled={transitioningId === job.id}
                 onClick={() => handleQuickTransition(job, quick.toStatus)}
-                className="rounded-[2px] border border-[#1a222c] bg-[#ffffff] px-1.5 py-0.5 text-[11px] font-semibold text-[#1a222c] transition hover:bg-[#161d25] hover:text-[#eef1f4] disabled:opacity-50"
+                fillClassName="bg-[#161d25]"
+                className={`rounded-[2px] border border-[#1a222c] px-1.5 py-0.5 text-[11px] font-semibold transition ${
+                  transitioningId === job.id
+                    ? "bg-[#5a6572] text-[#eef1f4]"
+                    : "bg-[#ffffff] text-[#1a222c] hover:bg-[#161d25] hover:text-[#eef1f4] disabled:opacity-50"
+                }`}
               >
-                {transitioningId === job.id ? "..." : quick.label}
-              </button>
+                {quick.label}
+              </ProgressButton>
             ) : (
               <button
                 type="button"
@@ -614,31 +634,11 @@ export function DispatchBoardClient({
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#c6ccd3] bg-[#eef0f3] px-3 py-2">
           <div className="flex flex-wrap items-center gap-1">
-            <button
-              type="button"
-              onClick={() => setStatusFilter("ALL")}
-              className={`font-mono-num rounded-[2px] border px-2 py-1 text-[11px] font-semibold uppercase tracking-wider transition ${
-                statusFilter === "ALL"
-                  ? "border-[#161d25] bg-[#161d25] text-[#eef1f4]"
-                  : "border-[#c6ccd3] bg-[#ffffff] text-[#5a6572] hover:text-[#1a222c]"
-              }`}
-            >
-              All ({jobs.length})
-            </button>
-            {JOB_STATUSES.map((status) => (
-              <button
-                key={status}
-                type="button"
-                onClick={() => setStatusFilter(status)}
-                className={`font-mono-num rounded-[2px] border px-2 py-1 text-[11px] font-semibold uppercase tracking-wider transition ${
-                  statusFilter === status
-                    ? "border-[#161d25] bg-[#161d25] text-[#eef1f4]"
-                    : "border-[#c6ccd3] bg-[#ffffff] text-[#5a6572] hover:text-[#1a222c]"
-                }`}
-              >
-                {STATUS_LABELS[status]} ({statusCounts.counts[status]})
-              </button>
-            ))}
+            <StatusFilterTabs
+              options={statusFilterOptions}
+              value={statusFilter}
+              onChange={setStatusFilter}
+            />
             {statusCounts.overdue > 0 ? (
               <Link
                 href="/reports"
@@ -735,14 +735,20 @@ export function DispatchBoardClient({
                     </span>
                     <JobStatusBadge status={job.status} />
                     {quick && job.technicianId ? (
-                      <button
+                      <ProgressButton
                         type="button"
+                        busy={transitioningId === job.id}
                         disabled={transitioningId === job.id}
                         onClick={() => handleQuickTransition(job, quick.toStatus)}
-                        className="rounded-[2px] border border-[#1a222c] bg-[#ffffff] px-2 py-0.5 text-[11px] font-semibold text-[#1a222c] hover:bg-[#161d25] hover:text-[#eef1f4] disabled:opacity-50"
+                        fillClassName="bg-[#161d25]"
+                        className={`rounded-[2px] border border-[#1a222c] px-2 py-0.5 text-[11px] font-semibold transition ${
+                          transitioningId === job.id
+                            ? "bg-[#5a6572] text-[#eef1f4]"
+                            : "bg-[#ffffff] text-[#1a222c] hover:bg-[#161d25] hover:text-[#eef1f4] disabled:opacity-50"
+                        }`}
                       >
-                        {transitioningId === job.id ? "..." : quick.label}
-                      </button>
+                        {quick.label}
+                      </ProgressButton>
                     ) : (
                       <button
                         type="button"
