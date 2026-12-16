@@ -145,7 +145,7 @@ export function CustomerStatusClient({
               aria-label="Job progress"
             >
               {PROGRESS_STEPS.map((step, idx) => {
-                const done = stepIndex >= idx;
+                const done = stepIndex > idx;
                 const current = stepIndex === idx;
                 const cellCls = current
                   ? "bg-[#161d25] text-[#eef1f4]"
@@ -153,8 +153,22 @@ export function CustomerStatusClient({
                     ? "bg-[#ffffff] text-[#1e7a4f]"
                     : "bg-[#eef0f3] text-[#5a6572]";
                 return (
-                  <li key={step.key} className={`px-2 py-2.5 text-center ${cellCls}`}>
-                    <CheckCircle2 className="mx-auto h-4 w-4" />
+                  <li
+                    key={step.key}
+                    aria-current={current ? "step" : undefined}
+                    className={`px-2 py-2.5 text-center ${cellCls}`}
+                  >
+                    {current ? (
+                      <span className="font-mono-num mx-auto inline-flex h-4 w-4 items-center justify-center text-[11px] font-bold leading-none">
+                        {idx + 1}
+                      </span>
+                    ) : done ? (
+                      <CheckCircle2 className="mx-auto h-4 w-4" aria-hidden="true" />
+                    ) : (
+                      <span className="font-mono-num mx-auto inline-flex h-4 w-4 items-center justify-center text-[11px] font-semibold leading-none text-[#5a6572]/75">
+                        {idx + 1}
+                      </span>
+                    )}
                     <p className="font-mono-num mt-1 text-[10px] font-semibold uppercase tracking-wider">
                       {step.label}
                     </p>

@@ -21,6 +21,7 @@ export function ProgressButton({
   disabled = false,
   onClick,
   ariaLabel,
+  "aria-describedby": ariaDescribedBy,
 }: {
   busy: boolean;
   children: React.ReactNode;
@@ -30,6 +31,7 @@ export function ProgressButton({
   disabled?: boolean;
   onClick?: React.MouseEventHandler<HTMLButtonElement>;
   ariaLabel?: string;
+  "aria-describedby"?: string;
 }) {
   const [phase, setPhase] = useState<FillPhase>("idle");
   const prevBusyRef = useRef(false);
@@ -113,6 +115,7 @@ export function ProgressButton({
       disabled={disabled}
       onClick={onClick}
       aria-label={ariaLabel}
+      aria-describedby={ariaDescribedBy}
       aria-busy={busy ? true : undefined}
       className={`relative overflow-hidden ${className}`}
     >

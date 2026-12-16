@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { DateTime } from "luxon";
 import {
@@ -18,6 +18,7 @@ import {
   JOB_STATUSES,
   STATUS_LABELS,
   getAllowedNextStatuses,
+  isJobStatus,
   type JobStatus,
 } from "@/lib/dispatch/state-machine";
 import {
@@ -79,6 +80,9 @@ function formatSuburbAddress(address: string): string {
   return address;
 }
 
+const BOARD_STATE_STORAGE_KEY = "dispatchly:board:state";
+const BOARD_SCROLL_STORAGE_KEY = "dispatchly:board:scrollY";
+
 export function DispatchBoardClient({
   company,
   initialDateStr,
@@ -102,12 +106,110 @@ export function DispatchBoardClient({
     useState<DispatchCustomer[]>(initialCustomers);
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [search, setSearch] = useState("");
+  const [stateRestored, setStateRestored] = useState(false);
   const [selectedJobId, setSelectedJobId] = useState<string | null>(
     initialSelectedJobId ?? null
   );
   const [newJobOpen, setNewJobOpen] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [transitioningId, setTransitioningId] = useState<string | null>(null);
+  const lastScrollYRef = useRef(0);
+  const hasScrolledRef = useRef(false);
+
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(BOARD_STATE_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as {
+          dateStr?: unknown;
+          statusFilter?: unknown;
+          search?: unknown;
+        };
+        if (
+          typeof parsed.dateStr === "string" &&
+          /^\d{4}-\d{2}-\d{2}$/.test(parsed.dateStr)
+        ) {
+          setDateStr(parsed.dateStr);
+        }
+        if (
+          typeof parsed.statusFilter === "string" &&
+          (parsed.statusFilter === "ALL" || isJobStatus(parsed.statusFilter))
+        ) {
+          setStatusFilter(parsed.statusFilter);
+        }
+        if (typeof parsed.search === "string") {
+          setSearch(parsed.search);
+        }
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+    setStateRestored(true);
+
+    let rafId: number | null = null;
+    try {
+      const rawScroll = sessionStorage.getItem(BOARD_SCROLL_STORAGE_KEY);
+      if (rawScroll !== null) {
+        const savedY = Number(rawScroll);
+        if (Number.isFinite(savedY) && savedY > 0) {
+          rafId = window.requestAnimationFrame(() => {
+            window.scrollTo(0, savedY);
+            lastScrollYRef.current = savedY;
+            try {
+              sessionStorage.removeItem(BOARD_SCROLL_STORAGE_KEY);
+            } catch {
+              // Ignore storage access errors
+            }
+          });
+        } else {
+          sessionStorage.removeItem(BOARD_SCROLL_STORAGE_KEY);
+        }
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+
+    function handleScroll() {
+      hasScrolledRef.current = true;
+      lastScrollYRef.current = window.scrollY;
+    }
+
+    function persistScrollY() {
+      if (!hasScrolledRef.current) return;
+      try {
+        sessionStorage.setItem(
+          BOARD_SCROLL_STORAGE_KEY,
+          String(lastScrollYRef.current)
+        );
+      } catch {
+        // Ignore storage access errors
+      }
+    }
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("pagehide", persistScrollY);
+
+    return () => {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
+      persistScrollY();
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("pagehide", persistScrollY);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!stateRestored) return;
+    try {
+      sessionStorage.setItem(
+        BOARD_STATE_STORAGE_KEY,
+        JSON.stringify({ dateStr, statusFilter, search })
+      );
+    } catch {
+      // Ignore storage access errors
+    }
+  }, [dateStr, statusFilter, search, stateRestored]);
 
   const fetchBoard = useCallback(async () => {
     try {
@@ -345,6 +447,10 @@ export function DispatchBoardClient({
     if (!allowed.includes(toStatus)) return;
     setTransitioningId(job.id);
     setActionError(null);
+    // Optimistic: show the new status now, roll back if the server refuses.
+    setJobs((prev) =>
+      prev.map((j) => (j.id === job.id ? { ...j, status: toStatus } : j))
+    );
     try {
       const res = await fetch(`/api/jobs/${job.id}/transition`, {
         method: "POST",
@@ -358,6 +464,9 @@ export function DispatchBoardClient({
       await fetchBoard();
       markUpdatedNow();
     } catch (err) {
+      setJobs((prev) =>
+        prev.map((j) => (j.id === job.id ? { ...j, status: job.status } : j))
+      );
       setActionError(err instanceof Error ? err.message : "Status update failed.");
     } finally {
       setTransitioningId(null);
@@ -656,6 +765,7 @@ export function DispatchBoardClient({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Filter job #, customer, address..."
+              aria-label="Filter jobs by job number, customer or address"
               className="w-full rounded-[2px] border border-[#c6ccd3] bg-[#ffffff] py-1 pl-8 pr-2.5 text-[12px] text-[#1a222c] outline-none focus:border-[#1a222c]"
             />
           </div>

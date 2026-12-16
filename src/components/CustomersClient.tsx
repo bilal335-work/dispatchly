@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { MapPin, Phone, Plus } from "lucide-react";
 import { ExpandingSearch } from "@/components/ExpandingSearch";
 import type { DispatchCustomer } from "@/lib/types";
+
+const CUSTOMERS_SEARCH_KEY = "dispatchly:customers:search";
 
 export function CustomersClient({
   initialCustomers,
@@ -12,6 +14,7 @@ export function CustomersClient({
 }) {
   const [customers, setCustomers] = useState<DispatchCustomer[]>(initialCustomers);
   const [search, setSearch] = useState("");
+  const [restored, setRestored] = useState(false);
   const [name, setName] = useState("");
   const [contactName, setContactName] = useState("");
   const [phone, setPhone] = useState("");
@@ -20,6 +23,27 @@ export function CustomersClient({
   const [accessNotes, setAccessNotes] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem(CUSTOMERS_SEARCH_KEY);
+      if (saved !== null) {
+        setSearch(saved);
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+    setRestored(true);
+  }, []);
+
+  useEffect(() => {
+    if (!restored) return;
+    try {
+      sessionStorage.setItem(CUSTOMERS_SEARCH_KEY, search);
+    } catch {
+      // Ignore storage access errors
+    }
+  }, [search, restored]);
 
   const filtered = customers.filter((c) => {
     const q = search.trim().toLowerCase();
@@ -93,10 +117,31 @@ export function CustomersClient({
         </div>
 
         <div className="divide-y divide-[#c6ccd3]">
-          {filtered.length === 0 ? (
-            <p className="p-6 text-[13px] text-[#5a6572]">
-              No matching customers.
-            </p>
+          {customers.length === 0 ? (
+            <div className="p-6">
+              <p className="font-mono-num text-[11px] font-semibold uppercase tracking-wider text-[#5a6572]">
+                No Customers
+              </p>
+              <p className="mt-1 text-[14px] font-bold text-[#1a222c]">
+                No customers yet.
+              </p>
+              <p className="mt-1 max-w-[65ch] text-[13px] text-[#5a6572]">
+                Add the first service address with the add customer form.
+              </p>
+            </div>
+          ) : filtered.length === 0 ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 p-6">
+              <p className="text-[13px] text-[#5a6572]">
+                No customers match your search.
+              </p>
+              <button
+                type="button"
+                onClick={() => setSearch("")}
+                className="rounded-[2px] border border-[#c6ccd3] bg-[#ffffff] px-3 py-1.5 text-[12px] font-semibold text-[#1a222c] hover:bg-[#eef0f3]"
+              >
+                Clear search
+              </button>
+            </div>
           ) : (
             filtered.map((customer) => (
               <div key={customer.id} className="px-4 py-3 hover:bg-[#eef0f3]/60">

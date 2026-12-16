@@ -80,10 +80,11 @@ export function AppShell({
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`inline-flex shrink-0 items-center gap-1.5 border-b-2 px-2.5 py-2.5 text-[13px] font-medium transition ${
+                  aria-current={active ? "page" : undefined}
+                  className={`inline-flex shrink-0 items-center gap-1.5 border-b-2 px-2.5 py-2.5 text-[13px] transition ${
                     active
-                      ? "border-[#d94f16] text-[#eef1f4]"
-                      : "border-transparent text-[#93a1af] hover:text-[#eef1f4]"
+                      ? "border-[#d94f16] font-semibold text-[#eef1f4]"
+                      : "border-transparent font-medium text-[#93a1af] hover:text-[#eef1f4]"
                   }`}
                 >
                   <Icon

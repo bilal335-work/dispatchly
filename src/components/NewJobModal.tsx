@@ -44,12 +44,14 @@ export function NewJobModal({
   const [initialNote, setInitialNote] = useState("");
   const [conflicts, setConflicts] = useState<ConflictItem[]>([]);
   const [acknowledgeConflicts, setAcknowledgeConflicts] = useState(false);
+  const [timeError, setTimeError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     if (!open) return;
     setDateStr(defaultDateStr);
+    setTimeError(null);
     if (!customerId && customers[0]) {
       setCustomerId(customers[0].id);
       setServiceAddress(customers[0].serviceAddress);
@@ -107,18 +109,30 @@ export function NewJobModal({
     }
   }
 
+  const noCustomers = customers.length === 0;
+  const unacknowledgedConflicts =
+    conflicts.length > 0 && !acknowledgeConflicts;
+  const submitDisabledHint = noCustomers
+    ? "Add a customer first, then create the job."
+    : unacknowledgedConflicts
+      ? "Tick the overlap acknowledgement above to create this job."
+      : null;
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    setTimeError(null);
+
+    const startUtc = localDateTimeToUtc(dateStr, startTime, timezone);
+    const endUtc = localDateTimeToUtc(dateStr, endTime, timezone);
+    if (endUtc <= startUtc) {
+      setTimeError("End time must be after start time.");
+      return;
+    }
+
     setSubmitting(true);
 
     try {
-      const startUtc = localDateTimeToUtc(dateStr, startTime, timezone);
-      const endUtc = localDateTimeToUtc(dateStr, endTime, timezone);
-      if (endUtc <= startUtc) {
-        throw new Error("End time must be after start time.");
-      }
-
       const res = await fetch("/api/jobs", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -251,75 +265,116 @@ export function NewJobModal({
             />
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-3">
-            <div>
-              <label className="font-mono-num block text-[11px] font-semibold uppercase tracking-wider text-[#5a6572]">
-                Trade
-              </label>
-              <select
-                value={tradeType}
-                onChange={(e) => setTradeType(e.target.value)}
-                className="mt-1 w-full rounded-[2px] border border-[#c6ccd3] bg-[#ffffff] px-3 py-2 text-sm text-[#1a222c] outline-none focus:border-[#1a222c]"
-              >
-                <option value="Plumbing">Plumbing</option>
-                <option value="HVAC">HVAC</option>
-                <option value="Maintenance">Maintenance</option>
-              </select>
+          <div className="space-y-2">
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div>
+                <label className="font-mono-num block text-[11px] font-semibold uppercase tracking-wider text-[#5a6572]">
+                  Trade
+                </label>
+                <select
+                  value={tradeType}
+                  onChange={(e) => setTradeType(e.target.value)}
+                  className="mt-1 w-full rounded-[2px] border border-[#c6ccd3] bg-[#ffffff] px-3 py-2 text-sm text-[#1a222c] outline-none focus:border-[#1a222c]"
+                >
+                  <option value="Plumbing">Plumbing</option>
+                  <option value="HVAC">HVAC</option>
+                  <option value="Maintenance">Maintenance</option>
+                </select>
+              </div>
+              <div>
+                <label className="font-mono-num block text-[11px] font-semibold uppercase tracking-wider text-[#5a6572]">
+                  Priority
+                </label>
+                <select
+                  value={priority}
+                  onChange={(e) =>
+                    setPriority(e.target.value as "NORMAL" | "URGENT")
+                  }
+                  className="mt-1 w-full rounded-[2px] border border-[#c6ccd3] bg-[#ffffff] px-3 py-2 text-sm text-[#1a222c] outline-none focus:border-[#1a222c]"
+                >
+                  <option value="NORMAL">Normal</option>
+                  <option value="URGENT">Urgent</option>
+                </select>
+              </div>
+              <div>
+                <label
+                  htmlFor="new-job-date"
+                  className="font-mono-num block text-[11px] font-semibold uppercase tracking-wider text-[#5a6572]"
+                >
+                  Date
+                </label>
+                <input
+                  id="new-job-date"
+                  type="date"
+                  required
+                  value={dateStr}
+                  onChange={(e) => {
+                    setDateStr(e.target.value);
+                    setTimeError(null);
+                  }}
+                  className="font-mono-num mt-1 w-full rounded-[2px] border border-[#c6ccd3] px-3 py-2 text-sm text-[#1a222c] outline-none focus:border-[#1a222c]"
+                />
+              </div>
             </div>
-            <div>
-              <label className="font-mono-num block text-[11px] font-semibold uppercase tracking-wider text-[#5a6572]">
-                Priority
-              </label>
-              <select
-                value={priority}
-                onChange={(e) =>
-                  setPriority(e.target.value as "NORMAL" | "URGENT")
-                }
-                className="mt-1 w-full rounded-[2px] border border-[#c6ccd3] bg-[#ffffff] px-3 py-2 text-sm text-[#1a222c] outline-none focus:border-[#1a222c]"
-              >
-                <option value="NORMAL">Normal</option>
-                <option value="URGENT">Urgent</option>
-              </select>
-            </div>
-            <div>
-              <label className="font-mono-num block text-[11px] font-semibold uppercase tracking-wider text-[#5a6572]">
-                Date
-              </label>
-              <input
-                type="date"
-                required
-                value={dateStr}
-                onChange={(e) => setDateStr(e.target.value)}
-                className="font-mono-num mt-1 w-full rounded-[2px] border border-[#c6ccd3] px-3 py-2 text-sm text-[#1a222c] outline-none focus:border-[#1a222c]"
-              />
-            </div>
-          </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label className="font-mono-num block text-[11px] font-semibold uppercase tracking-wider text-[#5a6572]">
-                Scheduled start
-              </label>
-              <input
-                type="time"
-                required
-                value={startTime}
-                onChange={(e) => setStartTime(e.target.value)}
-                className="font-mono-num mt-1 w-full rounded-[2px] border border-[#c6ccd3] px-3 py-2 text-sm text-[#1a222c] outline-none focus:border-[#1a222c]"
-              />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label
+                  htmlFor="new-job-start-time"
+                  className="font-mono-num block text-[11px] font-semibold uppercase tracking-wider text-[#5a6572]"
+                >
+                  Scheduled start
+                </label>
+                <input
+                  id="new-job-start-time"
+                  type="time"
+                  required
+                  value={startTime}
+                  onChange={(e) => {
+                    setStartTime(e.target.value);
+                    setTimeError(null);
+                  }}
+                  aria-invalid={timeError ? true : undefined}
+                  aria-describedby={timeError ? "new-job-time-error" : undefined}
+                  className={`font-mono-num mt-1 w-full rounded-[2px] border px-3 py-2 text-sm text-[#1a222c] outline-none focus:border-[#1a222c] ${
+                    timeError ? "border-[#d94f16]" : "border-[#c6ccd3]"
+                  }`}
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="new-job-end-time"
+                  className="font-mono-num block text-[11px] font-semibold uppercase tracking-wider text-[#5a6572]"
+                >
+                  Scheduled end
+                </label>
+                <input
+                  id="new-job-end-time"
+                  type="time"
+                  required
+                  value={endTime}
+                  onChange={(e) => {
+                    setEndTime(e.target.value);
+                    setTimeError(null);
+                  }}
+                  aria-invalid={timeError ? true : undefined}
+                  aria-describedby={timeError ? "new-job-time-error" : undefined}
+                  className={`font-mono-num mt-1 w-full rounded-[2px] border px-3 py-2 text-sm text-[#1a222c] outline-none focus:border-[#1a222c] ${
+                    timeError ? "border-[#d94f16]" : "border-[#c6ccd3]"
+                  }`}
+                />
+              </div>
             </div>
-            <div>
-              <label className="font-mono-num block text-[11px] font-semibold uppercase tracking-wider text-[#5a6572]">
-                Scheduled end
-              </label>
-              <input
-                type="time"
-                required
-                value={endTime}
-                onChange={(e) => setEndTime(e.target.value)}
-                className="font-mono-num mt-1 w-full rounded-[2px] border border-[#c6ccd3] px-3 py-2 text-sm text-[#1a222c] outline-none focus:border-[#1a222c]"
-              />
-            </div>
+
+            {timeError ? (
+              <p
+                id="new-job-time-error"
+                role="alert"
+                className="text-xs font-medium text-[#b53f0f]"
+              >
+                {timeError}
+              </p>
+            ) : null}
           </div>
 
           <ConflictAlert
@@ -377,25 +432,36 @@ export function NewJobModal({
             </p>
           ) : null}
 
-          <div className="flex items-center justify-end gap-2 border-t border-[#c6ccd3] pt-4">
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-[2px] border border-[#c6ccd3] bg-[#ffffff] px-4 py-2 text-sm font-medium text-[#1a222c] hover:bg-[#eef0f3]"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={
-                submitting ||
-                customers.length === 0 ||
-                (conflicts.length > 0 && !acknowledgeConflicts)
-              }
-              className="rounded-[2px] bg-[#d94f16] px-4 py-2 text-sm font-semibold text-[#ffffff] transition hover:bg-[#b53f0f] disabled:opacity-50"
-            >
-              {submitting ? "Creating..." : "Create job"}
-            </button>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#c6ccd3] pt-4">
+            <div className="min-w-0 flex-1">
+              {submitDisabledHint ? (
+                <p
+                  id="new-job-submit-hint"
+                  className="text-xs text-[#5a6572]"
+                >
+                  {submitDisabledHint}
+                </p>
+              ) : null}
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={onClose}
+                className="rounded-[2px] border border-[#c6ccd3] bg-[#ffffff] px-4 py-2 text-sm font-medium text-[#1a222c] hover:bg-[#eef0f3]"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={submitting || noCustomers || unacknowledgedConflicts}
+                aria-describedby={
+                  submitDisabledHint ? "new-job-submit-hint" : undefined
+                }
+                className="rounded-[2px] bg-[#d94f16] px-4 py-2 text-sm font-semibold text-[#ffffff] transition hover:bg-[#b53f0f] disabled:opacity-50"
+              >
+                {submitting ? "Creating..." : "Create job"}
+              </button>
+            </div>
           </div>
         </form>
       </div>

@@ -10,6 +10,7 @@ import {
   STATUS_TICK_COLORS,
 } from "@/components/StatusBadge";
 import { Logo } from "@/components/Logo";
+import { SplitFlapWord } from "@/components/SplitFlapWord";
 
 export const dynamic = "force-dynamic";
 
@@ -83,14 +84,26 @@ export default async function HomePage() {
                 Plumbing, HVAC &amp; Maintenance Dispatch
               </p>
               <h1 className="mt-3 text-3xl font-bold leading-[1.1] tracking-tight text-[#1a222c] sm:text-4xl">
-                One live dispatch board for office desks, field vans, and waiting
-                customers.
+                <span className="sr-only">
+                  One live dispatch board for every job, done without the phone
+                  tag.
+                </span>
+                <span aria-hidden="true" className="block">
+                  <span className="block">
+                    One live dispatch board for every job,
+                  </span>
+                  <span className="my-2 block">
+                    <SplitFlapWord />
+                  </span>
+                  <span className="block">without the phone tag.</span>
+                </span>
               </h1>
-              <p className="mt-3.5 text-[14px] leading-relaxed text-[#5a6572]">
-                Built for small service crews of 5 to 30 technicians. Assign today&apos;s
-                calls by technician lane, catch overlap conflicts before a van rolls,
-                enforce status transitions on the server, and share a scoped ETA link
-                with the customer.
+              <p className="mt-3.5 max-w-[62ch] text-[14px] leading-relaxed text-[#5a6572]">
+                Built for small service crews of 5 to 30 technicians, linking
+                office desks, field vans, and waiting customers. Assign
+                today&apos;s calls by technician lane, catch overlap conflicts
+                before a van rolls, enforce status transitions on the server,
+                and share a scoped ETA link with the customer.
               </p>
 
               <div className="mt-6 flex flex-wrap items-center gap-2.5">

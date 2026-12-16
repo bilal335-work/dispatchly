@@ -41,6 +41,54 @@ body {
   }
 }
 
+@keyframes split-flap-turn {
+  0% {
+    transform: perspective(260px) rotateX(0deg);
+    filter: brightness(1);
+  }
+  45% {
+    transform: perspective(260px) rotateX(-88deg);
+    filter: brightness(0.58);
+  }
+  55% {
+    transform: perspective(260px) rotateX(88deg);
+    filter: brightness(0.65);
+  }
+  100% {
+    transform: perspective(260px) rotateX(0deg);
+    filter: brightness(1);
+  }
+}
+
+.split-flap-tile::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background-color: rgba(9, 13, 18, 0.85);
+  pointer-events: none;
+}
+
+.split-flap-tile-final::after {
+  background-color: rgba(217, 79, 22, 0.72);
+}
+
+.split-flap-flip {
+  transform-origin: center center;
+  animation: split-flap-turn 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Press feedback so buttons never feel dead. */
+button:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+button {
+  transition: transform 150ms ease-out;
+}
+
 .status-pill-glide {
   transition-property: left, top, width, height;
   transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
@@ -79,6 +127,14 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  button {
+    transition: none !important;
+  }
+
+  button:not(:disabled):active {
+    transform: none;
+  }
+
   .status-pill-glide,
   .expanding-search,
   .expanding-search-input,
@@ -88,7 +144,8 @@ body {
     transition: none !important;
   }
 
-  .toggle-knob-squash {
+  .toggle-knob-squash,
+  .split-flap-flip {
     animation: none !important;
   }
 }

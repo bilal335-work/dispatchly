@@ -62,7 +62,7 @@ export function SettingsClient({
           <h1 className="text-[18px] font-bold text-[#1a222c]">
             Company Settings
           </h1>
-          <p className="mt-0.5 text-[12px] text-[#5a6572]">
+          <p className="mt-0.5 max-w-[65ch] text-[12px] text-[#5a6572]">
             These details appear on your dispatch board and public customer ETA links.
           </p>
         </div>

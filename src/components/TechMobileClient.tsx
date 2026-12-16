@@ -113,6 +113,14 @@ export function TechMobileClient({
     });
   }, [jobs, selectedTechId, showCompleted]);
 
+  const completedTechJobsCount = useMemo(
+    () =>
+      jobs.filter(
+        (job) => job.technicianId === selectedTechId && job.status === "COMPLETED"
+      ).length,
+    [jobs, selectedTechId]
+  );
+
   const currentJob = useMemo(() => {
     if (techJobs.length === 0) return null;
     if (focusedJobId) {
@@ -246,6 +254,7 @@ export function TechMobileClient({
             </span>
             <button
               type="button"
+              aria-pressed={showCompleted}
               onClick={() => setShowCompleted((v) => !v)}
               className="rounded-[2px] border border-[#c6ccd3] bg-[#ffffff] px-3 py-1.5 text-[12px] font-semibold text-[#1a222c] hover:bg-[#eef0f3]"
             >
@@ -265,17 +274,39 @@ export function TechMobileClient({
       ) : null}
 
       {!currentJob ? (
-        <div className="border border-[#c6ccd3] bg-[#ffffff] p-6">
-          <p className="font-mono-num text-[11px] font-semibold uppercase tracking-wider text-[#5a6572]">
-            Queue Empty
-          </p>
-          <p className="mt-1 text-[15px] font-bold text-[#1a222c]">
-            No open jobs on this route right now.
-          </p>
-          <p className="mt-1 text-[13px] text-[#5a6572]">
-            New assignments from the dispatcher board appear here automatically.
-          </p>
-        </div>
+        !showCompleted && completedTechJobsCount > 0 ? (
+          <div className="border border-[#c6ccd3] bg-[#ffffff] p-6">
+            <p className="font-mono-num text-[11px] font-semibold uppercase tracking-wider text-[#1e7a4f]">
+              Route Complete
+            </p>
+            <p className="mt-1 text-[15px] font-bold text-[#1a222c]">
+              All stops done for this route.
+            </p>
+            <p className="mt-1 text-[13px] text-[#5a6572]">
+              {completedTechJobsCount} completed stop
+              {completedTechJobsCount === 1 ? "" : "s"} hidden.
+            </p>
+            <button
+              type="button"
+              onClick={() => setShowCompleted(true)}
+              className="mt-3 min-h-[44px] rounded-[2px] border border-[#c6ccd3] bg-[#ffffff] px-3.5 py-2 text-[12px] font-semibold text-[#1a222c] hover:bg-[#eef0f3]"
+            >
+              Show completed
+            </button>
+          </div>
+        ) : (
+          <div className="border border-[#c6ccd3] bg-[#ffffff] p-6">
+            <p className="font-mono-num text-[11px] font-semibold uppercase tracking-wider text-[#5a6572]">
+              Queue Empty
+            </p>
+            <p className="mt-1 text-[15px] font-bold text-[#1a222c]">
+              No open jobs on this route right now.
+            </p>
+            <p className="mt-1 text-[13px] text-[#5a6572]">
+              New assignments from the dispatcher board appear here automatically.
+            </p>
+          </div>
+        )
       ) : (
         <>
           <article
@@ -395,31 +426,45 @@ export function TechMobileClient({
 
               <form
                 onSubmit={(e) => handleAddFieldNote(e, currentJob.id)}
-                className="mt-3 flex gap-2 border-t border-[#c6ccd3] pt-3"
+                className="mt-3 space-y-1.5 border-t border-[#c6ccd3] pt-3"
               >
-                <input
-                  type="text"
-                  value={noteInputs[currentJob.id] ?? ""}
-                  onChange={(e) =>
-                    setNoteInputs((prev) => ({
-                      ...prev,
-                      [currentJob.id]: e.target.value,
-                    }))
-                  }
-                  placeholder="Add field note..."
-                  className="min-h-[44px] min-w-0 flex-1 rounded-[2px] border border-[#c6ccd3] px-3 py-2 text-[14px] text-[#1a222c] outline-none focus:border-[#1a222c]"
-                />
-                <button
-                  type="submit"
-                  disabled={
-                    busyJobId === currentJob.id ||
-                    !(noteInputs[currentJob.id] ?? "").trim()
-                  }
-                  aria-label="Send field note"
-                  className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-[2px] bg-[#161d25] px-4 text-[13px] font-semibold text-[#eef1f4] disabled:opacity-40"
+                <label
+                  htmlFor={`tech-field-note-${currentJob.id}`}
+                  className="font-mono-num block text-[11px] font-semibold uppercase tracking-wider text-[#5a6572]"
                 >
-                  <Send className="h-4 w-4" />
-                </button>
+                  Field note
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    id={`tech-field-note-${currentJob.id}`}
+                    type="text"
+                    value={noteInputs[currentJob.id] ?? ""}
+                    onChange={(e) =>
+                      setNoteInputs((prev) => ({
+                        ...prev,
+                        [currentJob.id]: e.target.value,
+                      }))
+                    }
+                    placeholder="Add field note..."
+                    className="min-h-[44px] min-w-0 flex-1 rounded-[2px] border border-[#c6ccd3] px-3 py-2 text-[14px] text-[#1a222c] outline-none focus:border-[#1a222c]"
+                  />
+                  <button
+                    type="submit"
+                    disabled={
+                      busyJobId === currentJob.id ||
+                      !(noteInputs[currentJob.id] ?? "").trim()
+                    }
+                    title={
+                      !(noteInputs[currentJob.id] ?? "").trim()
+                        ? "Write a note first"
+                        : undefined
+                    }
+                    aria-label="Send field note"
+                    className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-[2px] bg-[#161d25] px-4 text-[13px] font-semibold text-[#eef1f4] disabled:opacity-40"
+                  >
+                    <Send className="h-4 w-4" />
+                  </button>
+                </div>
               </form>
 
               {currentJob.notes.length > 0 ? (

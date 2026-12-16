@@ -51,6 +51,7 @@ export function JobDetailDrawer({
   const [busyAction, setBusyAction] = useState<
     "transition" | "save" | "note" | null
   >(null);
+  const [timeError, setTimeError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const isBusy = busyAction !== null;
 
@@ -65,6 +66,7 @@ export function JobDetailDrawer({
     setAcknowledgeConflicts(false);
     setTransitionNote("");
     setNoteBody("");
+    setTimeError(null);
     setError(null);
   }, [job, timezone]);
 
@@ -119,8 +121,12 @@ export function JobDetailDrawer({
   if (!job) return null;
 
   const allowedNext = getAllowedNextStatuses(job.status);
+  const routineNext = allowedNext.filter((s) => s !== "COMPLETED");
+  const canComplete = allowedNext.includes("COMPLETED");
   const activeTechs = technicians.filter((t) => t.isActive);
   const statusLinkPath = `/status/${job.statusToken}`;
+  const unacknowledgedConflicts =
+    conflicts.length > 0 && !acknowledgeConflicts;
 
   async function handleCopyStatusLink() {
     const fullUrl =
@@ -162,15 +168,18 @@ export function JobDetailDrawer({
   async function handleSaveAssignment(e: React.FormEvent) {
     e.preventDefault();
     if (!job) return;
-    setBusyAction("save");
     setError(null);
-    try {
-      const startUtc = localDateTimeToUtc(dateStr, startTime, timezone);
-      const endUtc = localDateTimeToUtc(dateStr, endTime, timezone);
-      if (endUtc <= startUtc) {
-        throw new Error("Scheduled end time must be after start time.");
-      }
+    setTimeError(null);
 
+    const startUtc = localDateTimeToUtc(dateStr, startTime, timezone);
+    const endUtc = localDateTimeToUtc(dateStr, endTime, timezone);
+    if (endUtc <= startUtc) {
+      setTimeError("Scheduled end time must be after start time.");
+      return;
+    }
+
+    setBusyAction("save");
+    try {
       const res = await fetch(`/api/jobs/${job.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
@@ -335,53 +344,62 @@ export function JobDetailDrawer({
               </p>
             ) : (
               <>
-                <input
-                  type="text"
-                  value={transitionNote}
-                  onChange={(e) => setTransitionNote(e.target.value)}
-                  placeholder="Optional note to attach with status change"
-                  className="w-full rounded-[2px] border border-[#c6ccd3] bg-[#ffffff] px-3 py-1.5 text-xs text-[#1a222c] outline-none focus:border-[#1a222c]"
-                />
-                <div className="flex flex-wrap gap-2">
-                  {allowedNext.map((nextStatus) => {
-                    if (nextStatus === "COMPLETED") {
-                      return (
-                        <HoldToConfirmButton
-                          key={`${job.id}-${job.status}`}
-                          disabled={isBusy}
-                          onConfirm={() => handleTransition(nextStatus)}
-                        />
-                      );
-                    }
-                    const label = isJobStatus(nextStatus)
-                      ? STATUS_LABELS[nextStatus]
-                      : nextStatus;
-                    const isFollowUp = nextStatus === "NEEDS_FOLLOW_UP";
-                    const statusBtnCls =
-                      nextStatus === "EN_ROUTE"
-                        ? "border border-[#2563a8] bg-[#2563a8] text-[#ffffff] hover:bg-[#1d4f88]"
-                        : nextStatus === "ON_SITE"
-                          ? "border border-[#1e7a4f] bg-[#1e7a4f] text-[#ffffff] hover:bg-[#17603e]"
-                          : isFollowUp
-                            ? "border border-[#d94f16] bg-[#ffffff] text-[#b53f0f] hover:bg-[#eef0f3]"
-                            : "border border-[#c6ccd3] bg-[#ffffff] text-[#1a222c] hover:bg-[#eef0f3]";
-                    return (
-                      <button
-                        key={nextStatus}
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() => handleTransition(nextStatus)}
-                        className={`rounded-[2px] px-3 py-1.5 text-xs font-semibold transition disabled:opacity-50 ${statusBtnCls}`}
-                      >
-                        Move to {label}
-                      </button>
-                    );
-                  })}
+                <div>
+                  <label
+                    htmlFor="drawer-transition-note"
+                    className="font-mono-num block text-[11px] font-semibold uppercase tracking-wider text-[#5a6572]"
+                  >
+                    Status note (optional)
+                  </label>
+                  <input
+                    id="drawer-transition-note"
+                    type="text"
+                    value={transitionNote}
+                    onChange={(e) => setTransitionNote(e.target.value)}
+                    placeholder="Optional note to attach with status change"
+                    className="mt-1 w-full rounded-[2px] border border-[#c6ccd3] bg-[#ffffff] px-3 py-1.5 text-xs text-[#1a222c] outline-none focus:border-[#1a222c]"
+                  />
                 </div>
-                {allowedNext.includes("COMPLETED") ? (
-                  <p className="text-[11px] text-[#5a6572]">
-                    Completing closes the job. It cannot be reopened.
-                  </p>
+                {routineNext.length > 0 ? (
+                  <div className="flex flex-wrap gap-2">
+                    {routineNext.map((nextStatus) => {
+                      const label = isJobStatus(nextStatus)
+                        ? STATUS_LABELS[nextStatus]
+                        : nextStatus;
+                      const isFollowUp = nextStatus === "NEEDS_FOLLOW_UP";
+                      const statusBtnCls =
+                        nextStatus === "EN_ROUTE"
+                          ? "border border-[#2563a8] bg-[#2563a8] text-[#ffffff] hover:bg-[#1d4f88]"
+                          : nextStatus === "ON_SITE"
+                            ? "border border-[#1e7a4f] bg-[#1e7a4f] text-[#ffffff] hover:bg-[#17603e]"
+                            : isFollowUp
+                              ? "border border-[#d94f16] bg-[#ffffff] text-[#b53f0f] hover:bg-[#eef0f3]"
+                              : "border border-[#c6ccd3] bg-[#ffffff] text-[#1a222c] hover:bg-[#eef0f3]";
+                      return (
+                        <button
+                          key={nextStatus}
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => handleTransition(nextStatus)}
+                          className={`rounded-[2px] px-3 py-1.5 text-xs font-semibold transition disabled:opacity-50 ${statusBtnCls}`}
+                        >
+                          Move to {label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : null}
+                {canComplete ? (
+                  <div className="flex flex-wrap items-center gap-3 border-t border-[#c6ccd3] pt-3">
+                    <HoldToConfirmButton
+                      key={`${job.id}-${job.status}`}
+                      disabled={isBusy}
+                      onConfirm={() => handleTransition("COMPLETED")}
+                    />
+                    <p className="text-[11px] text-[#5a6572]">
+                      Completing closes the job. It cannot be reopened.
+                    </p>
+                  </div>
                 ) : null}
               </>
             )}
@@ -391,7 +409,7 @@ export function JobDetailDrawer({
             <h3 className="font-mono-num text-[11px] font-bold uppercase tracking-wider text-[#5a6572]">
               Customer status link
             </h3>
-            <p className="mt-1 text-xs text-[#5a6572]">
+            <p className="mt-1 max-w-[65ch] text-xs text-[#5a6572]">
               Scoped token link. Shows status, arrival window, and assigned van without
               exposing internal notes.
             </p>
@@ -467,40 +485,80 @@ export function JobDetailDrawer({
               </div>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-3">
-              <div>
-                <label className="font-mono-num block text-[11px] font-semibold uppercase text-[#5a6572]">
-                  Date
-                </label>
-                <input
-                  type="date"
-                  value={dateStr}
-                  onChange={(e) => setDateStr(e.target.value)}
-                  className="font-mono-num mt-1 w-full rounded-[2px] border border-[#c6ccd3] px-2.5 py-1.5 text-sm text-[#1a222c] outline-none focus:border-[#1a222c]"
-                />
+            <div className="space-y-1.5">
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div>
+                  <label
+                    htmlFor="drawer-date"
+                    className="font-mono-num block text-[11px] font-semibold uppercase text-[#5a6572]"
+                  >
+                    Date
+                  </label>
+                  <input
+                    id="drawer-date"
+                    type="date"
+                    value={dateStr}
+                    onChange={(e) => {
+                      setDateStr(e.target.value);
+                      setTimeError(null);
+                    }}
+                    className="font-mono-num mt-1 w-full rounded-[2px] border border-[#c6ccd3] px-2.5 py-1.5 text-sm text-[#1a222c] outline-none focus:border-[#1a222c]"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="drawer-start-time"
+                    className="font-mono-num block text-[11px] font-semibold uppercase text-[#5a6572]"
+                  >
+                    Start
+                  </label>
+                  <input
+                    id="drawer-start-time"
+                    type="time"
+                    value={startTime}
+                    onChange={(e) => {
+                      setStartTime(e.target.value);
+                      setTimeError(null);
+                    }}
+                    aria-invalid={timeError ? true : undefined}
+                    aria-describedby={timeError ? "drawer-time-error" : undefined}
+                    className={`font-mono-num mt-1 w-full rounded-[2px] border px-2.5 py-1.5 text-sm text-[#1a222c] outline-none focus:border-[#1a222c] ${
+                      timeError ? "border-[#d94f16]" : "border-[#c6ccd3]"
+                    }`}
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="drawer-end-time"
+                    className="font-mono-num block text-[11px] font-semibold uppercase text-[#5a6572]"
+                  >
+                    End
+                  </label>
+                  <input
+                    id="drawer-end-time"
+                    type="time"
+                    value={endTime}
+                    onChange={(e) => {
+                      setEndTime(e.target.value);
+                      setTimeError(null);
+                    }}
+                    aria-invalid={timeError ? true : undefined}
+                    aria-describedby={timeError ? "drawer-time-error" : undefined}
+                    className={`font-mono-num mt-1 w-full rounded-[2px] border px-2.5 py-1.5 text-sm text-[#1a222c] outline-none focus:border-[#1a222c] ${
+                      timeError ? "border-[#d94f16]" : "border-[#c6ccd3]"
+                    }`}
+                  />
+                </div>
               </div>
-              <div>
-                <label className="font-mono-num block text-[11px] font-semibold uppercase text-[#5a6572]">
-                  Start
-                </label>
-                <input
-                  type="time"
-                  value={startTime}
-                  onChange={(e) => setStartTime(e.target.value)}
-                  className="font-mono-num mt-1 w-full rounded-[2px] border border-[#c6ccd3] px-2.5 py-1.5 text-sm text-[#1a222c] outline-none focus:border-[#1a222c]"
-                />
-              </div>
-              <div>
-                <label className="font-mono-num block text-[11px] font-semibold uppercase text-[#5a6572]">
-                  End
-                </label>
-                <input
-                  type="time"
-                  value={endTime}
-                  onChange={(e) => setEndTime(e.target.value)}
-                  className="font-mono-num mt-1 w-full rounded-[2px] border border-[#c6ccd3] px-2.5 py-1.5 text-sm text-[#1a222c] outline-none focus:border-[#1a222c]"
-                />
-              </div>
+              {timeError ? (
+                <p
+                  id="drawer-time-error"
+                  role="alert"
+                  className="text-xs font-medium text-[#b53f0f]"
+                >
+                  {timeError}
+                </p>
+              ) : null}
             </div>
 
             <ConflictAlert
@@ -510,11 +568,19 @@ export function JobDetailDrawer({
               onAcknowledgeChange={setAcknowledgeConflicts}
             />
 
-            <div className="flex justify-end">
+            <div className="flex flex-wrap items-center justify-end gap-3">
+              {unacknowledgedConflicts ? (
+                <p id="drawer-save-hint" className="text-xs text-[#5a6572]">
+                  Tick the overlap acknowledgement above to save.
+                </p>
+              ) : null}
               <ProgressButton
                 type="submit"
                 busy={busyAction === "save"}
-                disabled={isBusy || (conflicts.length > 0 && !acknowledgeConflicts)}
+                disabled={isBusy || unacknowledgedConflicts}
+                aria-describedby={
+                  unacknowledgedConflicts ? "drawer-save-hint" : undefined
+                }
                 fillClassName="bg-[#b53f0f]"
                 className={`rounded-[2px] bg-[#d94f16] px-3.5 py-1.5 text-xs font-semibold text-[#ffffff] transition hover:bg-[#b53f0f] ${
                   busyAction === "save" ? "" : "disabled:opacity-50"
@@ -553,21 +619,31 @@ export function JobDetailDrawer({
               </ul>
             )}
 
-            <form onSubmit={handleAddNote} className="flex gap-2">
-              <input
-                type="text"
-                value={noteBody}
-                onChange={(e) => setNoteBody(e.target.value)}
-                placeholder="Add dispatch note for field tech..."
-                className="flex-1 rounded-[2px] border border-[#c6ccd3] px-3 py-1.5 text-xs text-[#1a222c] outline-none focus:border-[#1a222c]"
-              />
-              <button
-                type="submit"
-                disabled={isBusy || !noteBody.trim()}
-                className="rounded-[2px] bg-[#161d25] px-3 py-1.5 text-xs font-semibold text-[#eef1f4] hover:bg-[#232d39] disabled:opacity-50"
+            <form onSubmit={handleAddNote} className="space-y-1.5">
+              <label
+                htmlFor="drawer-add-note"
+                className="font-mono-num block text-[11px] font-semibold uppercase tracking-wider text-[#5a6572]"
               >
-                Add note
-              </button>
+                Add a note
+              </label>
+              <div className="flex gap-2">
+                <input
+                  id="drawer-add-note"
+                  type="text"
+                  value={noteBody}
+                  onChange={(e) => setNoteBody(e.target.value)}
+                  placeholder="Add dispatch note for field tech..."
+                  className="flex-1 rounded-[2px] border border-[#c6ccd3] px-3 py-1.5 text-xs text-[#1a222c] outline-none focus:border-[#1a222c]"
+                />
+                <button
+                  type="submit"
+                  disabled={isBusy || !noteBody.trim()}
+                  title={!noteBody.trim() ? "Write a note first" : undefined}
+                  className="rounded-[2px] bg-[#161d25] px-3 py-1.5 text-xs font-semibold text-[#eef1f4] hover:bg-[#232d39] disabled:opacity-50"
+                >
+                  Add note
+                </button>
+              </div>
             </form>
           </section>
         </div>

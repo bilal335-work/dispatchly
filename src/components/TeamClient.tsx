@@ -86,14 +86,28 @@ export function TeamClient({
           <h1 className="text-[18px] font-bold text-[#1a222c]">
             Field Technicians
           </h1>
-          <p className="mt-0.5 text-[12px] text-[#5a6572]">
+          <p className="mt-0.5 max-w-[65ch] text-[12px] text-[#5a6572]">
             Active technicians appear as lanes on the dispatch board and in the
             technician mobile route switcher.
           </p>
         </div>
 
         <div className="divide-y divide-[#c6ccd3]">
-          {technicians.map((tech) => (
+          {technicians.length === 0 ? (
+            <div className="p-6">
+              <p className="font-mono-num text-[11px] font-semibold uppercase tracking-wider text-[#5a6572]">
+                No Technicians
+              </p>
+              <p className="mt-1 text-[14px] font-bold text-[#1a222c]">
+                No technicians yet.
+              </p>
+              <p className="mt-1 max-w-[65ch] text-[13px] text-[#5a6572]">
+                Add the first technician with the add technician form. Active
+                technicians become board lanes.
+              </p>
+            </div>
+          ) : (
+            technicians.map((tech) => (
             <div
               key={tech.id}
               className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 hover:bg-[#eef0f3]/60"
@@ -143,7 +157,8 @@ export function TeamClient({
                 />
               </div>
             </div>
-          ))}
+          ))
+          )}
         </div>
       </section>
 
